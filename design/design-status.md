@@ -29,8 +29,8 @@
   only inside Claude Code. Panda: load this copy of Bookboard and look at the tasks tab, the
   notes tab, one "⋯" menu and the Park field.
 - **O-2 (closed 2026-12-01):** Panda chose to port it. Copied to `D:\VS Code\panda-board` (the installed copy); 17 of 17 tests pass there.
-- **O-3:** build checks 5 (comparison page) and 6 (`coverage-check.mjs`) expect HTML pages.
-  They cannot run on a host-component UI. Tracked as DesignPrint B-19.
+- **O-3 (closed 2026-12-01):** DesignPrint 0.11.1 `coverage-check --host --built hooks --built tests`
+  passes: 32 of 32 kept, comparison in `design/redesign-compare.md` (Panel: Flow, Chat: Unchanged).
 - **O-4:** competitor claims in the audit come from search summaries, not opened pages.
 
 ## Where we stopped
@@ -40,5 +40,5 @@
 - **Skill and step:** journey → redesign; build done, proof (build check 5) not done
 - **Done in this sitting:** inventory (32 rows), audit reviewed by Panda, panel rebuilt in
   `hooks/register.tsx`, 3 new tests, 17 of 17 tests pass (`claude plugin test .`)
-- **Next action:** none for the panel. Open: O-3 (DesignPrint B-19) and O-4.
+- **Next action:** none for the panel. Open: O-4.
 - **Waiting on:** nothing

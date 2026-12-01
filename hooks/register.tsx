@@ -34,6 +34,7 @@ const fileOf = async ($: Engine, dir: string) => (await rootOf($, dir)) + '/.boa
 const nameOf = (dir: string) => dir.split(/[\\/]/).filter(Boolean).pop() || 'This folder'
 const today = () => new Date().toISOString().slice(0, 10)
 
+// INV-032 debug log.
 // Off unless BOOKBOARD_DEBUG names a file: then each event is appended there, the last 300 lines kept.
 async function log($: Engine, msg: string) {
   const file = await $.env.get('BOOKBOARD_DEBUG')
@@ -43,6 +44,7 @@ async function log($: Engine, msg: string) {
   const lines = (old + new Date().toISOString() + ' ' + msg + '\n').split('\n')
   try { await $.fs.write(file, lines.slice(-301).join('\n')) } catch {}
 }
+// INV-021 toasts.
 // Every control goes through this, so a failure is logged and shown instead of doing nothing.
 const press = ($: Engine, name: string, fn: () => Promise<unknown>) => async () => {
   await log($, 'press ' + name)
@@ -214,6 +216,7 @@ function findItem(items: Item[], match: string) {
   return items.filter(i => words.every(w => i.title.toLowerCase().includes(w)))
 }
 
+// INV-028 board summary on every prompt (see prompt.submit).
 // The board in a few lines, for Claude: what is open, what is parked, the standing notes.
 function summary(text: string, name: string) {
   const items = parse(text)
@@ -252,6 +255,7 @@ async function add($: Engine, to: Section, value: string) {
 
 type BoardCall = { action?: string; title?: string; match?: string; to?: string; reason?: string }
 // What Claude's board tool does; every answer is a sentence it can act on.
+// INV-027 Claude's board tool.
 async function serve($: Engine, a: BoardCall) {
   const name = nameOf(await rootOf($, await read($, project)))
   const text = await reload($)
@@ -321,6 +325,7 @@ export const register: Register = on => {
     return next(e)
   })
 
+  // INV-029 auto-open on start and attach.
   // VS Code attaches after session.start, when an open there has nowhere to go: open again once it does.
   on('session.attach', async ($, e, next) => {
     const ran = await next(e)
@@ -336,6 +341,7 @@ export const register: Register = on => {
     return ran
   })
 
+  // INV-030 auto-refresh after turns and board edits (also the Bash, Edit and Write hooks).
   on('turn.complete', async ($, e, next) => {
     const ran = await next(e)
     await reload($)
@@ -347,6 +353,7 @@ export const register: Register = on => {
     return ran
   })
 
+  // INV-022 Note, INV-023 Task, INV-024 Board toggle.
   // Under each final reply: pin it or add it as a task (the panel opens with it in the field to trim),
   // and under the newest one a button that opens and closes the panel.
   on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {
@@ -381,6 +388,7 @@ export const register: Register = on => {
     )
   })
 
+  // INV-025 /board-check.
   on('command.run', { command: 'board-check' }, async $ => {
     const surfaces = await $.session.surfaces()
     const opened = await $.ui.open({ id: PANE, title: 'Bookboard' })
@@ -388,6 +396,7 @@ export const register: Register = on => {
     return { text: 'surfaces: ' + JSON.stringify(surfaces) + ' | open: ' + JSON.stringify(opened) + ' | panes: ' + JSON.stringify(panes) + ' | folders: ' + JSON.stringify(await read($, folders)) }
   })
 
+  // INV-026 /show-board.
   on('command.run', { command: 'show-board' }, async ($, e) => {
     if (e.args.trim()) await useProject($, e.args.trim().replace(/^"|"$/g, ''))
     await reload($)
@@ -432,6 +441,7 @@ export const register: Register = on => {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const ui = $.ui.resolve(e)
     const { Box, Text, Button, Markdown } = ui
+    // INV-020 phone app: buttons only.
     // The phone app draws no text field or dropdown; there the board is buttons only.
     const Input = 'Input' in ui ? ui.Input : null
     const Select = 'Select' in ui ? ui.Select : null
@@ -461,6 +471,7 @@ export const register: Register = on => {
       </Box>
     )
 
+    // INV-001 name heading, INV-002 Refresh, INV-003 Close, INV-004 picker, INV-005 "Board for" text, INV-006 path input.
     // The picker is folded behind "⇄ Switch" once a board is showing; with no board it stays open.
     const canSwitch = !!Input || (!!Select && list.length > 1)
     const isSwitching = canSwitch && (!text || await read($, switching))
@@ -478,6 +489,7 @@ export const register: Register = on => {
       </Box>
     )
 
+    // INV-007 empty state.
     if (!text) {
       return (
         <Box flexDirection="column" gap={1}>
@@ -529,6 +541,7 @@ export const register: Register = on => {
         <Button key="cancel-edit" plain dimColor label="Cancel" onPress={press($, 'cancel', () => update($, editing, () => null))} />
       </Box>
     )
+    // INV-016 title and age, INV-017 next move and ⋯, INV-018 more/less, INV-031 park reason (moveButton, editor).
     const row = (item: Item, i: number) => {
       const id = item.sec.replace(/\s/g, '') + ':' + i
       const isWhole = open.includes(id)
@@ -574,6 +587,7 @@ export const register: Register = on => {
         </Box>
       )
     }
+    // INV-019 "Nothing here."
     const card = (s: Section, shown: Item[], extra?: string, action?: unknown) => (
       <Box key={'sec:' + s} flexDirection="column" borderStyle="round" borderDimColor paddingX={1} gap={1}>
         <Box flexDirection="row" justifyContent="space-between">
@@ -584,10 +598,12 @@ export const register: Register = on => {
       </Box>
     )
     const count = (s: Section, word: string) => of(s).length + ' ' + word
+    // INV-010 In progress, INV-011 To do (progress line and cards).
     const progress = [count('In progress', 'in progress'), count('To do', 'to do'),
       ...(of('Parked').length ? [count('Parked', 'parked')] : []), count('Done', 'done')].join(' · ')
     const done = of('Done')
     const shown = await read($, tab)
+    // INV-008 tabs. INV-009 add task, INV-012 Parked, INV-013 Done and Archive all, INV-014 pin a note, INV-015 notes card (below).
     const tabButton = (id: 'todo' | 'notes', label: string) => (
       <Button key={'tab:' + id} variant={shown === id ? 'primary' : 'secondary'} dimColor={shown !== id} label={label}
         onPress={press($, 'tab ' + id, () => update($, tab, () => id))} />
