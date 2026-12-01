@@ -1,6 +1,6 @@
 # Design status: Bookboard panel
 
-**Phase:** Build (redesign of the panel; no brand or tokens, because the host draws all styling)
+**Phase:** Released as Bookboard 0.6.0 (redesign of the panel; no brand or tokens, because the host draws all styling)
 **Mode:** Redesign. Platform: host components (Claude Code mod), not web or mobile.
 
 ## Decided
@@ -25,7 +25,7 @@
 
 ## Open
 
-- **O-1 (blocker for "done"):** no screenshot of the panel before or after. The panel draws
+- **O-1 (closed 2026-12-01):** Panda loaded 0.6.0 and confirmed the panel looks updated. No screenshots were saved. The panel draws
   only inside Claude Code. Panda: load this copy of Bookboard and look at the tasks tab, the
   notes tab, one "⋯" menu and the Park field.
 - **O-2 (closed 2026-12-01):** Panda chose to port it. Copied to `D:\VS Code\panda-board` (the installed copy); 17 of 17 tests pass there.
@@ -40,6 +40,5 @@
 - **Skill and step:** journey → redesign; build done, proof (build check 5) not done
 - **Done in this sitting:** inventory (32 rows), audit reviewed by Panda, panel rebuilt in
   `hooks/register.tsx`, 3 new tests, 17 of 17 tests pass (`claude plugin test .`)
-- **Next action:** load this Bookboard in Claude Code, take the screenshots for O-1, then
-  confirm the look
-- **Waiting on:** Panda (O-1)
+- **Next action:** none for the panel. Open: O-3 (DesignPrint B-19) and O-4.
+- **Waiting on:** nothing
