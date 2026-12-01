@@ -93,6 +93,9 @@ test('the workspace folders are offered and picking one switches the board', asy
   engine(on, files)
   await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
   const ui = await $.ui.mount(PANE)
+  // The picker is folded away until Switch is pressed, so the board starts at the top.
+  expect(await ui.find({ key: 'folder' })).toBeFalsy()
+  await ui.press({ key: 'switch' })
   const sel = await ui.find({ key: 'folder' })
   expect(JSON.stringify(sel?.props.options)).toContain('D:/Other')
   await ui.select({ key: 'folder', value: 'D:/Other' })
@@ -193,7 +196,7 @@ test('the panel switches between a Notes tab and a To do tab', async ($, on) => 
   await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
   const ui = await $.ui.mount(PANE)
   // To do is the default tab: tasks and their field, no notes.
-  expect((await ui.find({ key: 'tab:todo' }))?.text).toBe('☑ To do 1')
+  expect((await ui.find({ key: 'tab:todo' }))?.text).toBe('☑ Tasks 1')
   expect((await ui.find({ key: 'tab:notes' }))?.text).toBe('📌 Notes 1')
   expect(await ui.find({ key: 'newtask' })).toBeTruthy()
   expect(await ui.find({ key: 'newnote' })).toBeFalsy()
@@ -264,6 +267,63 @@ test('workspace folders are found on macOS and Linux too', async ($, on) => {
     : { deny: 'ENOENT' })
   await $.session.start({ cwd: '/home/p/proj', surface: 'vscode', isInteractive: true })
   const ui = await $.ui.mount(PANE)
+  // No board in /home/p/proj yet, so the picker is open without pressing Switch.
   expect(JSON.stringify((await ui.find({ key: 'folder' }))?.props.options)).toContain('/home/p/other')
   await ui.unmount()
 })
+
+test('the panel shows progress and each task age, with the next move up front and the rest behind ⋯', async ($, on) => {
+  const files: Record<string, string> = { [BOARD]: START.replace('## Done\n', '## Done\n- [x] Old _(done 2026-09-01)_\n') }
+  engine(on, files)
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  const ui = await $.ui.mount(PANE)
+  expect(await ui.find({ type: 'Text', text: '0 in progress · 1 to do · 1 done' })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /^added \d+ d ago$/ })).toBeTruthy()
+  expect(await ui.find({ key: 'Start:Todo:0' })).toBeTruthy()
+  expect(await ui.find({ key: 'Park:Todo:0' })).toBeFalsy()
+  await ui.press({ key: 'menu:Todo:0' })
+  expect(await ui.find({ key: 'Park:Todo:0' })).toBeTruthy()
+  expect(await ui.find({ key: 'Edit:Todo:0' })).toBeTruthy()
+  await ui.unmount()
+})
+
+test('a task is parked with a reason, edited, and deleted only on the second press', async ($, on) => {
+  const files: Record<string, string> = { [BOARD]: START }
+  engine(on, files)
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  const ui = await $.ui.mount(PANE)
+
+  await ui.press({ key: 'menu:Todo:0' })
+  await ui.press({ key: 'Edit:Todo:0' })
+  expect((await ui.find({ key: 'edit' }))?.props.value).toBe('Write spec')
+  await ui.input({ key: 'edit', text: 'Write the **spec**' })
+  expect(files[BOARD]).toContain('- [ ] Write the **spec** _(added 2026-10-01)_')
+
+  await ui.press({ key: 'menu:Todo:0' })
+  await ui.press({ key: 'Park:Todo:0' })
+  await ui.input({ key: 'edit', text: 'waiting on design' })
+  expect(files[BOARD]).toMatch(/## Parked\n- \[ \] Write the \*\*spec\*\* — waiting on design _\(parked /)
+
+  await ui.press({ key: 'menu:Parked:0' })
+  await ui.press({ key: 'Delete:Parked:0' })
+  expect(files[BOARD]).toContain('waiting on design')
+  expect((await ui.find({ key: 'Delete:Parked:0' }))?.text).toBe('Delete for good?')
+  await ui.press({ key: 'Delete:Parked:0' })
+  expect(files[BOARD]).not.toContain('Write the')
+  await ui.unmount()
+})
+
+test('Archive all moves done tasks to .board/archive.md and keeps the rest', async ($, on) => {
+  const files: Record<string, string> = { [BOARD]: START.replace('## Done\n', '## Done\n- [x] Shipped v1 _(done 2026-10-02)_\n') }
+  engine(on, files)
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  const ui = await $.ui.mount(PANE)
+  await ui.press({ key: 'archive' })
+  expect(files[BOARD]).not.toContain('Shipped v1')
+  expect(files[BOARD]).toContain('## Done')
+  expect(files[BOARD]).toContain('Write spec')
+  expect(files['D:/Proj/.board/archive.md']).toMatch(/^# Archive\n\n## Archived \d{4}-\d\d-\d\d\n- \[x\] Shipped v1 _\(done 2026-10-02\)_\n$/)
+  expect(await ui.find({ key: 'archive' })).toBeFalsy()
+  await ui.unmount()
+})
+

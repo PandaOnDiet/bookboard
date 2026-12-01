@@ -19,6 +19,12 @@ const expanded = atom({ plugin: 'bookboard', key: 'expanded' } as const, [] as s
 // Which half of the panel is shown: the tasks or the pinned notes.
 const tab = atom({ plugin: 'bookboard', key: 'tab' } as const, 'todo' as 'todo' | 'notes', { shape: 'tab-1' })
 const replies = atom({ plugin: 'bookboard', key: 'replies' } as const, [] as string[], { shape: 'replies-1' })
+// The folder picker is folded away until "⇄ Switch" is pressed.
+const switching = atom({ plugin: 'bookboard', key: 'switching' } as const, false, { shape: 'switching-1' })
+// The row whose "⋯" moves are open ('del:' + id while a delete waits for its second press).
+const menu = atom({ plugin: 'bookboard', key: 'menu' } as const, '', { shape: 'menu-1' })
+// The row being edited, or parked with a reason, in its own field.
+const editing = atom({ plugin: 'bookboard', key: 'editing' } as const, null as null | { id: string; line: string; mode: 'edit' | 'park' }, { shape: 'editing-1' })
 
 const clean = (p: string) => p.replace(/\\/g, '/').replace(/\/+$/, '')
 const same = (a: string, b: string) => clean(a).toLowerCase() === clean(b).toLowerCase()
@@ -150,6 +156,44 @@ async function save($: Engine, text: string) {
   await update($, board, () => text)
 }
 
+// "started 3 d ago" from the date the board skill writes at the end of a line.
+function age(line: string) {
+  const m = line.match(/_\((?:(added|started|parked|done) )?(\d{4}-\d\d-\d\d)\)_\s*$/)
+  if (!m) return ''
+  const d = Math.round((Date.parse(today()) - Date.parse(m[2] ?? '')) / 864e5)
+  return (m[1] ?? 'pinned') + ' ' + (d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' d ago')
+}
+
+// The same line with a new title; its box, section and date stay.
+function retitle(line: string, title: string) {
+  const m = line.match(/^(- (?:\[[ x]\] )?)(.*?)(\s*_\(.*?\)_\s*)?$/)
+  return (m?.[1] ?? '- ') + title + (m?.[3] ?? '')
+}
+
+// Re-read first; a line changed on disk meanwhile is left alone.
+async function replaceLine($: Engine, line: string, next: string | null) {
+  const cur = await reload($)
+  const lines = cur.split(/\r?\n/)
+  const i = lines.indexOf(line)
+  if (i < 0) { $.ui.toast('That item changed on disk; the board is refreshed.'); return }
+  if (next === null) lines.splice(i, 1)
+  else lines[i] = next
+  await save($, lines.join('\n'))
+}
+
+// Done items go to .board/archive.md (newest batch last), so board.md keeps its shape.
+async function archiveDone($: Engine) {
+  const cur = await reload($)
+  const done = parse(cur).filter(i => i.sec === 'Done')
+  if (!done.length) return
+  const file = (await fileOf($, await read($, project))).replace(/board\.md$/, 'archive.md')
+  let old = ''
+  try { old = await $.fs.read(file) } catch {}
+  await $.fs.write(file, (old || '# Archive\n') + '\n## Archived ' + today() + '\n' + done.map(i => i.line).join('\n') + '\n')
+  await save($, done.reduce((t, i) => removeLine(t, i.line), cur))
+  $.ui.toast('Archived ' + done.length + ' done to .board/archive.md')
+}
+
 // Cuts at a word boundary, so a long item never pushes its buttons away.
 const clip = (t: string, n: number) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, '') + '…'
 
@@ -265,6 +309,9 @@ export const register: Register = on => {
     await update($, folders, () => [])
     await update($, replies, () => [])
     await update($, expanded, () => [])
+    await update($, switching, () => false)
+    await update($, menu, () => '')
+    await update($, editing, () => null)
     await log($, 'session.start root=' + (await $.session.root()) + ' cwd=' + (await $.session.cwd()))
     await reload($)
     await openPane($, 'start')
@@ -414,10 +461,17 @@ export const register: Register = on => {
       </Box>
     )
 
+    // The picker is folded behind "⇄ Switch" once a board is showing; with no board it stays open.
+    const canSwitch = !!Input || (!!Select && list.length > 1)
+    const isSwitching = canSwitch && (!text || await read($, switching))
     const header = (
       <Box flexDirection="row" justifyContent="space-between" alignItems="center">
         <Text size="heading" weight="bold">{name}</Text>
         <Box flexDirection="row" gap={1}>
+          {canSwitch && text
+            ? <Button key="switch" plain dimColor label={isSwitching ? '⇄ Done switching' : '⇄ Switch'}
+                onPress={press($, 'switch', () => update($, switching, s => !s))} />
+            : null}
           <Button key="refresh" plain dimColor label="↻ Refresh" onPress={press($, 'refresh', () => reload($))} />
           <Button key="hide" plain dimColor label="Close" onPress={press($, 'close', () => $.ui.close({ id: PANE }))} />
         </Box>
@@ -435,43 +489,103 @@ export const register: Register = on => {
       )
     }
 
-    // Each row: the title, then the moves that make sense from its section.
+    // Each row: the title, its age, the one likely next move, and "⋯" for the rest.
+    // The first move of each list is the next move; the rest wait behind "⋯".
     const moves: Record<Section, [string, Section | null][]> = {
       'In progress': [['✓ Done', 'Done'], ['Park', 'Parked'], ['Back', 'To do']],
       'To do': [['▶ Start', 'In progress'], ['✓ Done', 'Done'], ['Park', 'Parked']],
-      'Parked': [['Unpark', 'To do']],
+      'Parked': [['Unpark', 'To do'], ['✓ Done', 'Done']],
       'Done': [['Reopen', 'To do']],
       'Pinned notes': [['Unpin', null]],
     }
     // Keys name the place, never the text: a long title made keys too long and broke the row.
     const open = await read($, expanded)
+    const menuOf = await read($, menu)
+    const edit = await read($, editing)
+    const moveButton = (item: Item, id: string, [label, to]: [string, Section | null], isMain: boolean) => {
+      // Park asks for a reason where there is a field to type it in.
+      const asks = label === 'Park' && !!Input
+      return (
+        <Button key={label.replace(/\W/g, '') + ':' + id} plain dimColor={!isMain} label={asks ? 'Park…' : label}
+          onPress={press($, label + ' ' + clip(item.title, 60), async () => {
+            await update($, menu, () => '')
+            if (asks) {
+              await update($, drafts, d => ({ ...d, edit: '' }))
+              await update($, editing, () => ({ id, line: item.line, mode: 'park' }))
+            } else await move($, item, to)
+          })} />
+      )
+    }
+    const editor = (item: Item, mode: 'edit' | 'park') => Input && (
+      <Box key="editor" flexDirection="row" gap={1}>
+        <Input key="edit" value={typed.edit ?? ''} placeholder={mode === 'park' ? 'Why park it? (optional)' : 'New title…'}
+          submitLabel={mode === 'park' ? 'park' : 'save'} onInput={keep('edit')}
+          onSubmit={v => press($, mode, async () => {
+            const t = (await take($, 'edit', v)).replace(/\s+/g, ' ').trim()
+            await update($, editing, () => null)
+            if (mode === 'park') await move($, { ...item, title: t ? item.title + ' — ' + t : item.title }, 'Parked')
+            else if (t) await replaceLine($, item.line, retitle(item.line, t))
+          })()} />
+        <Button key="cancel-edit" plain dimColor label="Cancel" onPress={press($, 'cancel', () => update($, editing, () => null))} />
+      </Box>
+    )
     const row = (item: Item, i: number) => {
       const id = item.sec.replace(/\s/g, '') + ':' + i
       const isWhole = open.includes(id)
       const shown = isWhole ? item.title : clip(item.title, 140)
       const md = item.sec === 'Done' ? '~~' + shown + '~~' : shown
+      const [main, ...rest] = moves[item.sec]
+      const isMenu = menuOf === id || menuOf === 'del:' + id
+      const when = age(item.line)
       return (
         <Box key={'row:' + id} flexDirection="column">
           <Markdown key={'md:' + id} text={md} dimColor={item.sec === 'Done' || item.sec === 'Parked'} />
           <Box flexDirection="row" gap={1} flexWrap="wrap">
-            {moves[item.sec].map(([label, to]) => (
-              <Button key={label.replace(/\W/g, '') + ':' + id} plain dimColor={label !== '✓ Done' && label !== '▶ Start'} label={label}
-                onPress={press($, label + ' ' + clip(item.title, 60), () => move($, item, to))} />
-            ))}
+            {when ? <Text key={'age:' + id} dimColor>{when}</Text> : null}
+            {main ? moveButton(item, id, main, item.sec === 'To do' || item.sec === 'In progress') : null}
             {shown !== item.title || isWhole
               ? <Button key={'more:' + id} plain dimColor label={isWhole ? 'less' : 'more'}
                   onPress={press($, 'more', () => update($, expanded, l => isWhole ? l.filter(x => x !== id) : [...l, id]))} />
               : null}
+            <Button key={'menu:' + id} plain dimColor label={isMenu ? '⋯ less' : '⋯'}
+              onPress={press($, 'menu', () => update($, menu, m => m === id || m === 'del:' + id ? '' : id))} />
           </Box>
+          {isMenu
+            ? <Box key={'menu-row:' + id} flexDirection="row" gap={1} flexWrap="wrap">
+                {rest.map(m => moveButton(item, id, m, false))}
+                {Input
+                  ? <Button key={'Edit:' + id} plain dimColor label="Edit" onPress={press($, 'edit', async () => {
+                      await update($, menu, () => '')
+                      await update($, drafts, d => ({ ...d, edit: item.title }))
+                      await update($, editing, () => ({ id, line: item.line, mode: 'edit' }))
+                    })} />
+                  : null}
+                {item.sec !== 'Pinned notes'
+                  ? menuOf === 'del:' + id
+                    ? <Button key={'Delete:' + id} label="Delete for good?" onPress={press($, 'delete ' + clip(item.title, 60), async () => {
+                        await update($, menu, () => '')
+                        await replaceLine($, item.line, null)
+                      })} />
+                    : <Button key={'Delete:' + id} plain dimColor label="Delete" onPress={press($, 'delete?', () => update($, menu, () => 'del:' + id))} />
+                  : null}
+              </Box>
+            : null}
+          {edit && edit.id === id && edit.line === item.line ? editor(item, edit.mode) : null}
         </Box>
       )
     }
-    const card = (s: Section, shown: Item[], extra?: string) => (
+    const card = (s: Section, shown: Item[], extra?: string, action?: unknown) => (
       <Box key={'sec:' + s} flexDirection="column" borderStyle="round" borderDimColor paddingX={1} gap={1}>
-        <Text weight="semibold">{s} <Text dimColor>{of(s).length}{extra ?? ''}</Text></Text>
+        <Box flexDirection="row" justifyContent="space-between">
+          <Text weight="semibold">{s} <Text dimColor>{of(s).length}{extra ?? ''}</Text></Text>
+          {action ?? null}
+        </Box>
         {shown.length ? shown.map(row) : <Text dimColor>Nothing here.</Text>}
       </Box>
     )
+    const count = (s: Section, word: string) => of(s).length + ' ' + word
+    const progress = [count('In progress', 'in progress'), count('To do', 'to do'),
+      ...(of('Parked').length ? [count('Parked', 'parked')] : []), count('Done', 'done')].join(' · ')
     const done = of('Done')
     const shown = await read($, tab)
     const tabButton = (id: 'todo' | 'notes', label: string) => (
@@ -482,9 +596,10 @@ export const register: Register = on => {
     return (
       <Box flexDirection="column" gap={1}>
         {header}
-        {picker}
+        {isSwitching ? picker : null}
+        <Text key="progress" dimColor>{progress}</Text>
         <Box flexDirection="row" gap={1}>
-          {tabButton('todo', '☑ To do ' + (of('To do').length + of('In progress').length))}
+          {tabButton('todo', '☑ Tasks ' + (of('To do').length + of('In progress').length))}
           {tabButton('notes', '📌 Notes ' + of('Pinned notes').length)}
         </Box>
         {shown === 'notes'
@@ -499,7 +614,8 @@ export const register: Register = on => {
               {card('In progress', of('In progress'))}
               {card('To do', of('To do'))}
               {of('Parked').length > 0 && card('Parked', of('Parked'))}
-              {done.length > 0 && card('Done', done.slice(-5).reverse(), done.length > 5 ? ' · last 5' : '')}
+              {done.length > 0 && card('Done', done.slice(-5).reverse(), done.length > 5 ? ' · last 5' : '',
+                <Button key="archive" plain dimColor label="Archive all" onPress={press($, 'archive', () => archiveDone($))} />)}
             </Box>}
       </Box>
     )

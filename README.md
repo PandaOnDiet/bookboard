@@ -11,7 +11,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-2.1.310%2B-d97757.svg" alt="Claude Code 2.1.310 or newer">
-  <img src="https://img.shields.io/badge/tests-14%20passing-brightgreen.svg" alt="14 tests passing">
+  <img src="https://img.shields.io/badge/tests-17%20passing-brightgreen.svg" alt="17 tests passing">
   <img src="https://img.shields.io/badge/runs-100%25%20local-0f172a.svg" alt="Runs fully local">
 </p>
 
@@ -144,7 +144,7 @@ Plain words work too: *"park that"*, *"mark it done"*, *"what's still open?"*.
 git clone https://github.com/PandaOnDiet/bookboard
 cd bookboard
 claude --plugin-dir .          # run it from the folder
-claude plugin test .           # 14 tests against Claude Code's plugin engine
+claude plugin test .           # 17 tests against Claude Code's plugin engine
 ```
 
 Bugs are fixed test-first: each fix starts with a test that fails.
