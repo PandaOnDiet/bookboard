@@ -50,10 +50,11 @@ like. Nothing leaves your machine: no server, no account, no network calls.
 
 | | |
 |---|---|
-| **Two tabs** | **☑ To do** (In progress, To do, Parked, the last 5 Done) and **📌 Notes**, each with a count. |
+| **Three tabs** | **☑ Tasks** (In progress, To do, Parked, the last 5 Done), **📌 Notes** and **🗺 Map**, each with a count. |
+| **Project map** | `.board/map.md` lists the parts of the project: name, folder, what it does, what it talks to. Each part shows the open tasks that name it. A new chat gets the map at start, so a new owner sees what is what. |
 | **One-click moves** | ▶ Start, ✓ Done, Park, Back, Unpark, Reopen and Unpin on every item. |
 | **Add from anywhere** | Type into the panel, use a slash command, ask in plain words, or press **📌 Note** / **＋ Task** under any of Claude's replies to send that reply to the panel to trim. |
-| **Claude's own tool** | `list`, `add`, `note`, `move` and `unpin`, naming an item by a few of its words. Ambiguous matches are asked about, never guessed. |
+| **Claude's own tool** | `list`, `add`, `note`, `move`, `unpin`, `map` and `unmap`, naming an item by a few of its words. Ambiguous matches are asked about, never guessed. |
 | **Real status in every prompt** | A short summary of the board is attached to each prompt, so Claude never works from a stale memory of it. |
 | **Long items stay tidy** | Long titles are clipped with **more** / **less**; **bold** and `code` render as formatting. |
 | **Multi-folder workspaces** | In a VS Code workspace with several folders, pick which folder's board to show, or type a path. |
@@ -135,6 +136,8 @@ Plain words work too: *"park that"*, *"mark it done"*, *"what's still open?"*.
 
 ## Roadmap
 
+- **Map from the code:** build `.board/map.md` from folders and imports, refreshed on each commit.
+- **Team view:** show which teammate's Claude Code is working in which part, through a shared board store.
 - **Any AI tool:** a standalone MCP server for the same board, so Codex, Gemini
   CLI, GitHub Copilot and Cursor can read and update it too.
 

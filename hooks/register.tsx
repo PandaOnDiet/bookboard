@@ -17,7 +17,9 @@ const drafts = atom({ plugin: 'bookboard', key: 'drafts' } as const, {} as Recor
 // Items whose long text is shown whole ("more" pressed), by section and place.
 const expanded = atom({ plugin: 'bookboard', key: 'expanded' } as const, [] as string[], { shape: 'expanded-1' })
 // Which half of the panel is shown: the tasks or the pinned notes.
-const tab = atom({ plugin: 'bookboard', key: 'tab' } as const, 'todo' as 'todo' | 'notes', { shape: 'tab-1' })
+const tab = atom({ plugin: 'bookboard', key: 'tab' } as const, 'todo' as 'todo' | 'notes' | 'map', { shape: 'tab-1' })
+// The project map (.board/map.md): one line per part of the project.
+const mapText = atom({ plugin: 'bookboard', key: 'map' } as const, '', { shape: 'map-1' })
 const replies = atom({ plugin: 'bookboard', key: 'replies' } as const, [] as string[], { shape: 'replies-1' })
 // The folder picker is folded away until "⇄ Switch" is pressed.
 const switching = atom({ plugin: 'bookboard', key: 'switching' } as const, false, { shape: 'switching-1' })
@@ -148,7 +150,57 @@ async function reload($: Engine) {
   try { text = await $.fs.read(file) } catch { text = '' }
   await log($, 'reload ' + file + ' (' + text.length + ' chars)')
   await update($, board, () => text)
+  await reloadMap($)
   return text
+}
+
+// The map lives in its own file, so rewriting it (by hand, by Claude, later from the code)
+// never touches the tasks in board.md.
+const mapFileOf = async ($: Engine) => (await fileOf($, await read($, project))).replace(/board\.md$/, 'map.md')
+async function reloadMap($: Engine) {
+  let text = ''
+  try { text = await $.fs.read(await mapFileOf($)) } catch { text = '' }
+  await update($, mapText, () => text)
+  return text
+}
+
+// A part: "- **Name** `path/` — what it does → what it talks to"; path, does and talks are optional.
+type Part = { line: string; name: string; path: string; does: string; talks: string }
+function parseMap(text: string): Part[] {
+  return text.split(/\r?\n/).flatMap(line => {
+    const m = line.match(/^- \*\*(.+?)\*\*(?: `([^`]*)`)?(?: — (.*?))?(?: → (.*?))?\s*$/)
+    return m ? [{ line, name: m[1] ?? '', path: m[2] ?? '', does: m[3] ?? '', talks: m[4] ?? '' }] : []
+  })
+}
+const partLine = (p: Omit<Part, 'line'>) => '- **' + p.name + '**' + (p.path ? ' `' + p.path + '`' : '')
+  + (p.does ? ' — ' + p.does : '') + (p.talks ? ' → ' + p.talks : '')
+const tidy = (v: string) => v.replace(/\s+/g, ' ').replace(/ (—|→) /g, ', ').trim().slice(0, 300)
+
+// Replace, remove (next = null) or add (old = undefined) one part; the rest of the file stays as written.
+async function writePart($: Engine, old: Part | undefined, next: string | null) {
+  const cur = await reloadMap($)
+  const lines = (cur || '# Map').replace(/\s+$/, '').split(/\r?\n/)
+  if (old) {
+    const i = lines.indexOf(old.line)
+    if (i < 0) { $.ui.toast('That part changed on disk; the map is refreshed.'); return }
+    if (next === null) lines.splice(i, 1)
+    else lines[i] = next
+  } else if (next) {
+    if (lines.length === 1) lines.push('')
+    lines.push(next)
+  }
+  const text = lines.join('\n') + '\n'
+  await $.fs.write(await mapFileOf($), text)
+  await log($, 'save map (' + text.length + ' chars)')
+  await update($, mapText, () => text)
+}
+
+async function addPart($: Engine, value: string) {
+  const [name = '', ...rest] = value.split(/\s+—\s+|\s+-\s+/)
+  const n = tidy(name).replace(/\*/g, '')
+  if (!n) { $.ui.toast('Type a part name first.'); return }
+  if (parseMap(await reloadMap($)).some(p => p.name.toLowerCase() === n.toLowerCase())) { $.ui.toast(n + ' is already on the map.'); return }
+  await writePart($, undefined, partLine({ name: n, path: '', does: tidy(rest.join(', ')), talks: '' }))
 }
 
 async function save($: Engine, text: string) {
@@ -218,14 +270,17 @@ function findItem(items: Item[], match: string) {
 
 // INV-028 board summary on every prompt (see prompt.submit).
 // The board in a few lines, for Claude: what is open, what is parked, the standing notes.
-function summary(text: string, name: string) {
+function summary(text: string, name: string, map = '') {
   const items = parse(text)
+  const parts = parseMap(map).length
+  const mapLine = parts ? [`Project map: ${parts} part${parts > 1 ? 's' : ''} in .board/map.md (read and change it with the ${TOOL} tool: map, unmap).`] : []
   const line = (s: Section) => {
     const got = items.filter(i => i.sec === s)
     return got.length ? `${s}: ` + got.slice(0, 12).map(i => clip(i.title, 100)).join('; ') + (got.length > 12 ? ` (+${got.length - 12} more)` : '') : `${s}: none`
   }
   return [`Bookboard for ${name} (.board/board.md), as it stands now:`,
     line('In progress'), line('To do'), line('Parked'), line('Pinned notes'),
+    ...mapLine,
     `Pinned notes are standing instructions. Change the board only with the ${TOOL} tool (list, add, note, move, unpin): start a task when you begin it, mark it Done only when it is really finished. Keep titles short and concrete; put the key words in **bold**.`].join('\n')
 }
 
@@ -253,13 +308,30 @@ async function add($: Engine, to: Section, value: string) {
   await save($, addLine(await reload($), to, lineFor(to, title)))
 }
 
-type BoardCall = { action?: string; title?: string; match?: string; to?: string; reason?: string }
+type BoardCall = { action?: string; title?: string; match?: string; to?: string; reason?: string; part?: string; path?: string; does?: string; talks?: string }
 // What Claude's board tool does; every answer is a sentence it can act on.
 // INV-027 Claude's board tool.
 async function serve($: Engine, a: BoardCall) {
   const name = nameOf(await rootOf($, await read($, project)))
   const text = await reload($)
-  if (a.action === 'list' || !a.action) return text ? summary(text, name) : `No board in ${name} yet. Add a task to create it.`
+  if (a.action === 'map' || a.action === 'unmap') {
+    const parts = parseMap(await read($, mapText))
+    const p = (a.part ?? '').replace(/\*/g, '').trim()
+    const old = parts.find(x => x.name.toLowerCase() === p.toLowerCase())
+    const names = parts.map(x => x.name).join(', ') || 'none yet'
+    if (!p) return a.action === 'map' && parts.length ? `Project map of ${name} (.board/map.md):\n` + parts.map(x => x.line).join('\n')
+      : a.action === 'map' ? `No map in ${name} yet. Add a part: action map with part, and path, does, talks if known.` : 'Name the part.'
+    if (a.action === 'unmap') {
+      if (!old) return `No part named "${p}". Parts: ${names}.`
+      await writePart($, old, null)
+      return `Removed from the map: ${old.name}`
+    }
+    const next = { name: old?.name ?? tidy(p), path: a.path !== undefined ? a.path.replace(/`/g, '').trim() : old?.path ?? '',
+      does: a.does !== undefined ? tidy(a.does) : old?.does ?? '', talks: a.talks !== undefined ? tidy(a.talks) : old?.talks ?? '' }
+    await writePart($, old, partLine(next))
+    return (old ? 'Updated on the map: ' : 'Added to the map: ') + partLine(next).slice(2)
+  }
+  if (a.action === 'list' || !a.action) return text ? summary(text, name, await read($, mapText)) : `No board in ${name} yet. Add a task to create it.`
   if (a.action === 'add' || a.action === 'note') {
     if (!a.title?.trim()) return 'Give a title.'
     await add($, a.action === 'add' ? 'To do' : 'Pinned notes', a.title)
@@ -277,7 +349,7 @@ async function serve($: Engine, a: BoardCall) {
     await move($, { ...item, title }, to)
     return to ? `Moved to ${to}: ${clip(item.title, 100)}` : `Unpinned: ${clip(item.title, 100)}`
   }
-  return 'Unknown action. Use list, add, note, move or unpin.'
+  return 'Unknown action. Use list, add, note, move, unpin, map or unmap.'
 }
 
 async function useProject($: Engine, dir: string) {
@@ -295,15 +367,21 @@ export const register: Register = on => {
       isDeferred: false,
       description: "The project's task board and pinned notes (.board/board.md), the one the person sees in the Bookboard panel. "
         + 'Use it to read the board (list) and to change it: add a task, pin a note, move a task (To do, In progress, Parked, Done), unpin a note. '
-        + 'Name an item with a few of its words (match). Start a task when you begin it; mark it Done only when the work is really finished.',
+        + 'Name an item with a few of its words (match). Start a task when you begin it; mark it Done only when the work is really finished. '
+        + 'The project map (.board/map.md) lists the parts of the project: map with no part lists it; map with part adds or updates that part '
+        + '(path, does, talks: only the fields given change); unmap removes a part. Add or update a part when you learn what a folder does.',
       inputSchema: {
         type: 'object',
         properties: {
-          action: { type: 'string', enum: ['list', 'add', 'note', 'move', 'unpin'] },
+          action: { type: 'string', enum: ['list', 'add', 'note', 'move', 'unpin', 'map', 'unmap'] },
           title: { type: 'string', description: 'For add and note: short and concrete, key words in **bold**.' },
           match: { type: 'string', description: 'For move and unpin: a few words of the item.' },
           to: { type: 'string', enum: SECTIONS.filter(s => s !== 'Pinned notes'), description: 'For move.' },
           reason: { type: 'string', description: 'For a move to Parked: why.' },
+          part: { type: 'string', description: 'For map and unmap: the part name, e.g. Payments.' },
+          path: { type: 'string', description: 'For map: its folder, e.g. api/payments/.' },
+          does: { type: 'string', description: 'For map: what it does, in one short sentence.' },
+          talks: { type: 'string', description: 'For map: the parts it calls, comma separated.' },
         },
         required: ['action'],
       },
@@ -414,9 +492,12 @@ export const register: Register = on => {
   // Every prompt carries the board as it stands, so Claude works from the real status.
   on('prompt.submit', async ($, e, next) => {
     const text = await reload($)
-    if (!text) return next(e)
+    const map = await read($, mapText)
+    if (!text && !map) return next(e)
     const name = nameOf(await rootOf($, await read($, project)))
-    return next({ ...e, context: [...(e.context ?? []), summary(text, name)] })
+    const n = parseMap(map).length
+    const ctx = text ? summary(text, name, map) : `Project map: ${n} part${n === 1 ? '' : 's'} in .board/map.md (read and change it with the ${TOOL} tool: map, unmap).`
+    return next({ ...e, context: [...(e.context ?? []), ctx] })
   })
 
   // A shell command that touches the board file refreshes the panel too.
@@ -429,12 +510,12 @@ export const register: Register = on => {
   // Keep the pane fresh when Claude edits a board file.
   on('tool.call', { tool: 'Edit' }, async ($, e, next) => {
     const ran = await next(e)
-    if (/\.board[\\/]board\.md$/.test(e.file_path)) await reload($)
+    if (/\.board[\\/](board|map)\.md$/.test(e.file_path)) await reload($)
     return ran
   })
   on('tool.call', { tool: 'Write' }, async ($, e, next) => {
     const ran = await next(e)
-    if (/\.board[\\/]board\.md$/.test(e.file_path)) await reload($)
+    if (/\.board[\\/](board|map)\.md$/.test(e.file_path)) await reload($)
     return ran
   })
 
@@ -604,7 +685,40 @@ export const register: Register = on => {
     const done = of('Done')
     const shown = await read($, tab)
     // INV-008 tabs. INV-009 add task, INV-012 Parked, INV-013 Done and Archive all, INV-014 pin a note, INV-015 notes card (below).
-    const tabButton = (id: 'todo' | 'notes', label: string) => (
+    const parts = parseMap(await read($, mapText))
+    // A part's open tasks: To do and In progress items that name it.
+    const openTasks = [...of('In progress'), ...of('To do')]
+    const partRow = (p: Part, i: number) => {
+      const id = 'map:' + i
+      const hits = openTasks.filter(t => t.title.toLowerCase().includes(p.name.toLowerCase()))
+      const isWhole = open.includes(id)
+      const isMenu = menuOf === id || menuOf === 'del:' + id
+      return (
+        <Box key={'row:' + id} flexDirection="column">
+          <Markdown key={'md:' + id} text={'**' + p.name + '**' + (p.path ? ' `' + p.path + '`' : '')} />
+          {p.does ? <Text key={'does:' + id} dimColor>{p.does}</Text> : null}
+          {p.talks ? <Text key={'talks:' + id} dimColor>{'→ ' + p.talks}</Text> : null}
+          <Box flexDirection="row" gap={1} flexWrap="wrap">
+            {hits.length
+              ? <Button key={'tasks:' + id} plain label={isWhole ? 'hide tasks' : hits.length + ' open task' + (hits.length > 1 ? 's' : '')}
+                  onPress={press($, 'part tasks', () => update($, expanded, l => isWhole ? l.filter(x => x !== id) : [...l, id]))} />
+              : null}
+            <Button key={'menu:' + id} plain dimColor label={isMenu ? '⋯ less' : '⋯'}
+              onPress={press($, 'menu', () => update($, menu, m => m === id || m === 'del:' + id ? '' : id))} />
+          </Box>
+          {isWhole ? hits.map((t, j) => <Markdown key={'task:' + id + ':' + j} text={'• ' + clip(t.title, 140)} dimColor />) : null}
+          {isMenu
+            ? menuOf === 'del:' + id
+              ? <Button key={'remove:' + id} label="Remove for good?" onPress={press($, 'remove ' + p.name, async () => {
+                  await update($, menu, () => '')
+                  await writePart($, p, null)
+                })} />
+              : <Button key={'remove:' + id} plain dimColor label="Remove" onPress={press($, 'remove?', () => update($, menu, () => 'del:' + id))} />
+            : null}
+        </Box>
+      )
+    }
+    const tabButton = (id: 'todo' | 'notes' | 'map', label: string) => (
       <Button key={'tab:' + id} variant={shown === id ? 'primary' : 'secondary'} dimColor={shown !== id} label={label}
         onPress={press($, 'tab ' + id, () => update($, tab, () => id))} />
     )
@@ -617,8 +731,18 @@ export const register: Register = on => {
         <Box flexDirection="row" gap={1}>
           {tabButton('todo', '☑ Tasks ' + (of('To do').length + of('In progress').length))}
           {tabButton('notes', '📌 Notes ' + of('Pinned notes').length)}
+          {tabButton('map', '🗺 Map ' + parts.length)}
         </Box>
-        {shown === 'notes'
+        {shown === 'map'
+          ? <Box key="map" flexDirection="column" gap={1}>
+              {Input && <Input key="newpart" value={typed.newpart ?? ''} placeholder="Add a part: Name — what it does" submitLabel="add" onInput={keep('newpart')}
+                onSubmit={v => press($, 'add part', async () => addPart($, await take($, 'newpart', v)))()} />}
+              <Box key="sec:map" flexDirection="column" borderStyle="round" borderDimColor paddingX={1} gap={1}>
+                <Text weight="semibold">Parts <Text dimColor>{parts.length}</Text></Text>
+                {parts.length ? parts.map(partRow) : <Text dimColor>Nothing here. Claude adds parts as it learns the project.</Text>}
+              </Box>
+            </Box>
+          : shown === 'notes'
           ? <Box key="notes" flexDirection="column" gap={1}>
               {Input && <Input key="newnote" value={typed.newnote ?? ''} placeholder="Pin a note…" submitLabel="pin" onInput={keep('newnote')}
                 onSubmit={v => press($, 'add note', async () => add($, 'Pinned notes', await take($, 'newnote', v)))()} />}

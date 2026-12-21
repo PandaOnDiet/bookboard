@@ -48,3 +48,18 @@ Titles: short and concrete, one line, the key words in **bold** (for example `Fi
 - **Matching**: match a task by its words, not exact text. If two tasks could match, ask which one.
 - **Listing**: show the board compactly, open sections first, Done last (last 5 only unless asked).
 - Use today's date in `YYYY-MM-DD`. Keep each change small; never rewrite sections you did not touch.
+
+## Project map
+
+`.board/map.md` lists the parts of the project, one line each, so a new owner or a new chat sees what is what. It is a separate file from the board.
+
+```
+# Map
+
+- **Payments** `api/payments/` — Takes payment through the provider's hosted page. → Payment provider, Postgres
+```
+
+- Use the board tool: `map` with no `part` lists the map; `map` with `part` adds or updates that part (`path`, `does`, `talks`; only the fields given change); `unmap` removes a part.
+- Add or update a part when you learn what a folder does or what it talks to. Keep `does` to one short sentence.
+- Name parts the way tasks name them (for example **Payments**): the panel shows each part's open tasks by that name.
+- Do not map every folder. Map the parts a new developer must know.

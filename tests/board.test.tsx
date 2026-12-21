@@ -327,3 +327,60 @@ test('Archive all moves done tasks to .board/archive.md and keeps the rest', asy
   await ui.unmount()
 })
 
+
+const MAP = 'D:/Proj/.board/map.md'
+
+test('Claude keeps a project map in .board/map.md through the board tool, apart from the tasks', async ($, on) => {
+  const files: Record<string, string> = { [BOARD]: START }
+  engine(on, files)
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  const TOOL = 'mcp__bookboard__board'
+  await $.tool.call({ tool: TOOL, action: 'map', part: 'Payments', path: 'api/payments/', does: 'Takes payment', talks: 'Payment provider, Postgres' } as any)
+  expect(files[MAP]).toBe('# Map\n\n- **Payments** `api/payments/` — Takes payment → Payment provider, Postgres\n')
+  // Naming a part again changes only the fields given; the rest stay.
+  await $.tool.call({ tool: TOOL, action: 'map', part: 'payments', does: 'Takes payment on the hosted page' } as any)
+  expect(files[MAP]).toBe('# Map\n\n- **Payments** `api/payments/` — Takes payment on the hosted page → Payment provider, Postgres\n')
+  await $.tool.call({ tool: TOOL, action: 'map', part: 'Slots', does: 'Finds free slots' } as any)
+  const listed = await $.tool.call({ tool: TOOL, action: 'map' } as any)
+  expect(JSON.stringify(listed)).toContain('Payments')
+  expect(JSON.stringify(listed)).toContain('Slots')
+  await $.tool.call({ tool: TOOL, action: 'unmap', part: 'payments' } as any)
+  expect(files[MAP]).toBe('# Map\n\n- **Slots** — Finds free slots\n')
+  const missing = await $.tool.call({ tool: TOOL, action: 'unmap', part: 'Nothing' } as any)
+  expect(JSON.stringify(missing)).toContain('No part named')
+  expect(files[BOARD]).toBe(START)
+})
+
+test('the Map tab lists the parts, the open tasks that name them, and adds a part', async ($, on) => {
+  const files: Record<string, string> = {
+    [BOARD]: START.replace('## To do\n', '## To do\n- [ ] Fix **payments** refund _(added 2026-10-02)_\n'),
+    [MAP]: '# Map\n\n- **Payments** `api/payments/` — Takes payment → Postgres\n- **Slots** — Finds free slots\n',
+  }
+  engine(on, files)
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  const ui = await $.ui.mount(PANE)
+  expect((await ui.find({ key: 'tab:map' }))?.text).toBe('🗺 Map 2')
+  await ui.press({ key: 'tab:map' })
+  expect(await ui.find({ type: 'Markdown', text: /\*\*Payments\*\* `api\/payments\/`/ })).toBeTruthy()
+  expect((await ui.find({ key: 'tasks:map:0' }))?.text).toBe('1 open task')
+  expect(await ui.find({ key: 'tasks:map:1' })).toBeFalsy()
+  await ui.press({ key: 'tasks:map:0' })
+  expect(await ui.find({ type: 'Markdown', text: /Fix \*\*payments\*\* refund/ })).toBeTruthy()
+  await ui.input({ key: 'newpart', text: 'Notifications — Sends booking messages' })
+  expect(files[MAP]).toContain('\n- **Notifications** — Sends booking messages\n')
+  await ui.press({ key: 'menu:map:1' })
+  await ui.press({ key: 'remove:map:1' })
+  expect(files[MAP]).toContain('Slots')
+  await ui.press({ key: 'remove:map:1' })
+  expect(files[MAP]).not.toContain('Slots')
+  await ui.unmount()
+})
+
+test('every prompt names the map in one line, not the whole map', async ($, on) => {
+  engine(on, { [BOARD]: START, [MAP]: '# Map\n\n- **Payments** — Takes payment\n- **Slots** — Finds free slots\n' })
+  on('prompt.submit', (_: any, e: any) => ({ text: e.text, context: e.context }))
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  const ctx = (((await $.prompt.submit({ text: 'go' } as any)) as any).context ?? []).join('\n')
+  expect(ctx).toContain('Project map: 2 parts in .board/map.md')
+  expect(ctx).not.toContain('Finds free slots')
+})
