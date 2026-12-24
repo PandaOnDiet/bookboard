@@ -78,7 +78,11 @@ async function findFolders($: Engine) {
   const found = await storeDir($)
   if (!found) return []
   const { dir: store, entries } = found
-  for (const ent of entries.sort((a, b) => b.mtimeMs - a.mtimeMs).slice(0, 10)) {
+  // fs.list gives a folder mtimeMs 0, so recency comes from each window's state.vscdb, which VS Code writes as it runs.
+  // ponytail: one stat per stored window (a few dozen); cap it if a machine keeps thousands.
+  const dated = await Promise.all(entries.map(async ent => ({ name: ent.name,
+    at: await $.fs.stat(store + '/' + ent.name + '/state.vscdb').then(s => s.mtimeMs, () => 0) })))
+  for (const ent of dated.sort((a, b) => b.at - a.at)) {
     try {
       const ws = JSON.parse(await $.fs.read(store + '/' + ent.name + '/workspace.json')).workspace
       if (!ws) continue
@@ -352,8 +356,12 @@ async function serve($: Engine, a: BoardCall) {
   return 'Unknown action. Use list, add, note, move, unpin, map or unmap.'
 }
 
+// The board picked for a chat folder, kept in $.store so the next chat there opens on it.
+const pickKey = async ($: Engine) => 'project:' + clean(await $.session.root()).toLowerCase()
+
 async function useProject($: Engine, dir: string) {
   await update($, project, () => dir)
+  await $.store.set(await pickKey($), dir).catch(err => log($, 'store.set failed: ' + String(err)))
   await reload($)
 }
 
@@ -386,8 +394,9 @@ export const register: Register = on => {
         required: ['action'],
       },
     }).catch(err => log($, 'tool.register failed: ' + String(err)))
-    // Every chat starts on its own folder; nothing carries over from other windows.
-    await update($, project, () => '')
+    // A chat opens on the board last picked in its folder, else its own; the rest starts clean.
+    const picked = await $.store.get(await pickKey($)).catch(() => undefined)
+    await update($, project, () => typeof picked === 'string' ? picked : '')
     await update($, folders, () => [])
     await update($, replies, () => [])
     await update($, expanded, () => [])

@@ -1,7 +1,7 @@
 {
   "name": "bookboard",
   "displayName": "Bookboard",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Pinned notes and a task board per project in .board/board.md, a project map, a live panel, a board tool Claude uses, and the board sent with every prompt.",
   "author": {
     "name": "PandaOnDiet"

@@ -30,11 +30,65 @@ function engine(on: any, files: Record<string, string>) {
   const at = (p: string) => p.replace(/\\/g, '/')
   on('fs.read', (_: any, e: any) => (at(e.path) in files ? { value: files[at(e.path)] } : { deny: 'ENOENT' }))
   on('fs.write', (_: any, e: any) => { files[at(e.path)] = e.text; return { value: undefined } })
-  on('fs.list', (_: any, e: any) => at(e.path).endsWith('workspaceStorage')
-    ? { value: [{ name: 'abc', kind: 'directory', size: 0, mtimeMs: 1, isLink: false }] }
+  // As the real engine lists them: every entry is a folder, and a folder's mtimeMs is 0.
+  on('fs.list', (_: any, e: any) => {
+    const dir = at(e.path)
+    if (!dir.endsWith('workspaceStorage')) return { deny: 'ENOENT' }
+    const names = [...new Set(Object.keys(files).filter(k => k.startsWith(dir + '/')).map(k => k.slice(dir.length + 1).split('/')[0]!))].sort()
+    return { value: names.map(name => ({ name, kind: 'directory', size: 0, mtimeMs: 0, isLink: false })) }
+  })
+  // A fake state.vscdb holds its own mtime as its text.
+  on('fs.stat', (_: any, e: any) => at(e.path) in files
+    ? { value: { kind: 'file', size: 1, mtimeMs: Number(files[at(e.path)]) || 1, isLink: false } }
     : { deny: 'ENOENT' })
+  const kept: Record<string, unknown> = {}
+  on('store.get', (_: any, e: any) => ({ value: kept[e.key] }))
+  on('store.set', (_: any, e: any) => { kept[e.key] = e.value; return { value: undefined } })
   return pane
 }
+
+test('the workspace is found among many stored windows, the newest one first', async ($, on) => {
+  const files: Record<string, string> = { [BOARD]: START }
+  engine(on, files)
+  const S = 'C:/AppData/Code/User/workspaceStorage'
+  // This window's entry sorts after ten others; an older copy of the workspace sorts first.
+  const ws = files[S + '/abc/workspace.json']!
+  delete files[S + '/abc/workspace.json']
+  files[S + '/zzz/workspace.json'] = ws
+  files[S + '/zzz/state.vscdb'] = '300'
+  files[S + '/aaa/workspace.json'] = JSON.stringify({ workspace: 'file:///D%3A/Old/Combined.code-workspace' })
+  files[S + '/aaa/state.vscdb'] = '100'
+  files['D:/Old/Combined.code-workspace'] = JSON.stringify({ folders: [{ path: 'D:/Proj' }, { path: '../Stale' }] })
+  for (let i = 0; i < 10; i++) files[S + '/f' + i + '/workspace.json'] = JSON.stringify({ folder: 'file:///D%3A/Single' + i })
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  const ui = await $.ui.mount(PANE)
+  await ui.press({ key: 'switch' })
+  const options = JSON.stringify((await ui.find({ key: 'folder' }))?.props.options)
+  expect(options).toContain('D:/Other')
+  expect(options).not.toContain('D:/Stale')
+  await ui.unmount()
+})
+
+test('the chosen board is kept for the next chat in the same folder', async ($, on) => {
+  const files: Record<string, string> = { [BOARD]: START, 'D:/Other/.board/board.md': START.replace('Write spec', 'Other task') }
+  engine(on, files)
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  let ui = await $.ui.mount(PANE)
+  await ui.press({ key: 'switch' })
+  await ui.select({ key: 'folder', value: 'D:/Other' })
+  await ui.unmount()
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  ui = await $.ui.mount(PANE)
+  expect(await ui.find({ type: 'Markdown', text: /Other task/ })).toBeTruthy()
+  // Picking this chat's own folder again is kept too.
+  await ui.press({ key: 'switch' })
+  await ui.select({ key: 'folder', value: 'D:/Proj' })
+  await ui.unmount()
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  ui = await $.ui.mount(PANE)
+  expect(await ui.find({ type: 'Markdown', text: /Write spec/ })).toBeTruthy()
+  await ui.unmount()
+})
 
 test('tasks are added, started, finished and pinned from the panel', async ($, on) => {
   const files: Record<string, string> = { [BOARD]: START }
