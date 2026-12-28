@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec graph</title>
+<meta name="claude:search" content="A network graph of one software project's spec: rules, decisions and acceptance criteria as dots, linked where one names another, with optional commit dots. Items with gaps, such as rules with no acceptance criterion, carry a red ring. A sidebar searches, shows what names an item and what it names, and turns groups on and off. Like a knowledge graph or traceability map.">
+<script src="https://unpkg.com/vis-network@9.1.6/standalone/umd/vis-network.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0e1419;--side:#151e25;--ink:#e6ecf0;--mute:#93a3ae;--rule:#26343e;--red:#ff4d42;--rule-c:#7fb6d1;--dec-c:#f2b84b;--crit-c:#8fd18a;--commit-c:#b49ce8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;display:flex;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--rule-c);outline-offset:2px}
+#stage{flex:1;position:relative}
+#net{position:absolute;inset:0}
+#head{position:absolute;left:20px;top:16px;max-width:min(560px,60%);pointer-events:none}
+#head h1{margin:0;font:600 clamp(22px,2.6vw,32px)/1.1 Georgia,"Source Serif 4",serif}
+#head p{margin:6px 0 0;color:var(--mute);font-size:13px}
+#legend{position:absolute;left:20px;bottom:14px;display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:13px;pointer-events:none}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#legend .ring{background:transparent;border:2px solid var(--red)}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);padding:20px;text-align:center}
+aside{width:320px;background:var(--side);border-left:1px solid var(--rule);display:flex;flex-direction:column;overflow:hidden}
+@media(max-width:760px){body{flex-direction:column}aside{width:auto;height:45%;border-left:0;border-top:1px solid var(--rule)}}
+.pad{padding:12px 14px;border-bottom:1px solid var(--rule)}
+.sr{position:absolute;left:-9999px}
+#q{width:100%;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font-size:16px}
+#hits{list-style:none;margin:6px 0 0;padding:0;max-height:160px;overflow:auto}
+#hits button,.link{display:block;width:100%;text-align:left;background:none;border:0;padding:5px 6px;border-radius:4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hits button:hover,.link:hover{background:#22303a}
+h2{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
+#info{overflow:auto;max-height:50%}
+#info .id{font-size:18px;font-weight:600}
+#info .t{margin:2px 0 6px}
+#info .where{font:12px ui-monospace,Consolas,monospace;color:var(--mute);margin:0}
+.flag{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:600;padding:1px 7px;border-radius:3px;margin:6px 4px 0 0}
+.flag.ok{background:#2e6f8e}
+#info h3{margin:12px 0 2px;font-size:13px;color:var(--mute);font-weight:600}
+.commit{font-size:13px;padding:3px 0}
+.commit span{font:12px ui-monospace,Consolas,monospace;color:var(--mute);margin-right:6px}
+.empty{color:var(--mute);font-style:italic;margin:2px 0}
+.dim{color:var(--mute)}
+#groups{flex:1;overflow:auto}
+.row{display:flex;align-items:center;gap:8px;padding:3px 0;cursor:pointer}
+.row input{width:16px;height:16px;accent-color:var(--rule-c)}
+.row .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.row .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .n{color:var(--mute);font-size:12px}
+#foot{padding:8px 14px;color:var(--mute);font-size:12px;border-top:1px solid var(--rule)}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="net" role="img" aria-label="Network of spec items"></div>
+<div id="loading">Laying out the graph…</div>
+<div id="head"><h1 id="headline">Spec graph</h1><p id="sub"></p></div>
+<div id="legend"></div>
+</div>
+<aside>
+<div class="pad">
+<label for="q" class="sr">Search items</label>
+<input id="q" type="search" placeholder="Search: R12, login, voice…" autocomplete="off">
+<ul id="hits"></ul>
+</div>
+<div class="pad" id="info"></div>
+<div class="pad" id="groups"></div>
+<div id="foot"></div>
+</aside>
+
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+{
+const raw = document.getElementById('data').textContent
+const $ = id => document.getElementById(id)
+// Opened as the bare template: say how to see a real graph.
+if (raw.trim() === '/*DATA*/') {
+  $('loading').remove()
+  $('headline').textContent = 'This file is the empty page template'
+  $('sub').textContent = 'Start the local view with: node specgraph/specgraph.mjs <project folder> serve, then open the address it prints.'
+  throw new Error('specgraph: template opened without data')
+}
+if (!window.vis) { $('loading').textContent = 'The graph library did not load (it comes from unpkg.com). Check the internet connection, then reload.'; throw new Error('specgraph: vis-network missing') }
+const G = JSON.parse(raw)
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim()
+const many = k => k === 'criterion' ? 'criteria' : k + 's'
+const cap = s => s[0].toUpperCase() + s.slice(1)
+const COLOR = { rule: css('--rule-c'), decision: css('--dec-c'), criterion: css('--crit-c'), commit: css('--commit-c'), red: css('--red') }
+const kindColor = k => COLOR[k] ?? '#cccccc'
+const byId = new Map(G.nodes.map(n => [n.id, n]))
+const gapOf = new Map()
+for (const g of G.gaps) gapOf.set(g.id, [...(gapOf.get(g.id) ?? []), g])
+const LABEL = { missing: 'Named but defined nowhere', duplicate: 'Defined twice', uncovered: G.uncoveredMeans ? cap(G.uncoveredMeans) : 'Not covered', unused: 'Named nowhere else' }
+const inb = new Map(), out = new Map()
+const add = (m, k, v) => (m.get(k) ?? m.set(k, new Set()).get(k)).add(v)
+for (const e of G.edges) { add(out, e.from, e.to); add(inb, e.to, e.from) }
+const commitsOf = id => G.commits.filter(c => c.ids.includes(id))
+const missingIds = [...new Set(G.edges.map(e => e.to).filter(id => !byId.has(id)))]
+const isItem = id => byId.has(id) || missingIds.includes(id)
+
+// Header: the finding first.
+const unc = G.gaps.filter(g => g.type === 'uncovered').length
+const [covKind, covBy] = G.covers?.[0] ?? []
+const live = G.nodes.filter(n => n.kind === covKind && !n.withdrawn).length
+$('headline').textContent = unc && covKind ? `${unc} of ${live} ${many(covKind)} have no ${covBy}` : G.gaps.length ? `${G.gaps.length} gaps in ${G.project}'s spec` : `No gaps in ${G.project}'s spec`
+$('sub').textContent = `${G.project} · ${G.folder}/ · read ${G.at} · a red ring marks a gap`
+$('legend').innerHTML = [...Object.keys(G.kinds).map(k => `<span><i style="background:${kindColor(k)}"></i>${esc(many(k))}</span>`), '<span><i class="ring"></i>has a gap</span>'].join('')
+
+// The network: dot size grows with how many items name it.
+const deg = id => inb.get(id)?.size ?? 0
+const nodeOf = n => {
+  const gap = gapOf.has(n.id), c = n.withdrawn ? '#3a4650' : kindColor(n.kind)
+  return { id: n.id, label: n.id, title: `${n.id} ${n.title}${n.withdrawn ? ' (withdrawn)' : ''}`, value: 1 + deg(n.id),
+    color: { background: c, border: gap ? COLOR.red : c, highlight: { background: '#ffffff', border: gap ? COLOR.red : '#ffffff' }, hover: { background: c, border: '#ffffff' } },
+    borderWidth: gap ? 2.5 : 1, font: { color: n.withdrawn ? '#6b7a85' : css('--ink'), size: 12 } }
+}
+const nodes = new vis.DataSet([
+  ...G.nodes.map(nodeOf),
+  ...missingIds.map(id => ({ id, label: id, title: `${id} is named but defined nowhere`, value: 1 + deg(id), color: { background: css('--bg'), border: COLOR.red }, borderWidth: 2, shapeProperties: { borderDashes: [4, 3] }, font: { color: COLOR.red, size: 12 } })),
+  ...G.commits.map(c => ({ id: 'c:' + c.hash, label: c.hash, title: `${c.hash} ${c.date} ${c.who}: ${c.subject}`, value: 1, shape: 'diamond', color: { background: COLOR.commit, border: COLOR.commit }, font: { color: css('--mute'), size: 10 }, hidden: true })),
+])
+const commitEdges = G.commits.flatMap(c => c.ids.filter(isItem).map(id => ({ id: 'c:' + c.hash + '>' + id, from: 'c:' + c.hash, to: id, dashes: true, color: { color: '#4b3f66', highlight: '#b49ce8' }, hidden: true })))
+const edges = new vis.DataSet([
+  ...G.edges.map((e, i) => ({ id: 'e' + i, from: e.from, to: e.to, arrows: { to: { enabled: true, scaleFactor: 0.4 } }, color: { color: '#3d5361', highlight: '#e6ecf0', hover: '#7fb6d1' } })),
+  ...commitEdges,
+])
+const net = new vis.Network($('net'), { nodes, edges }, {
+  physics: { enabled: true, solver: 'forceAtlas2Based', forceAtlas2Based: { gravitationalConstant: -55, centralGravity: 0.008, springLength: 110, springConstant: 0.08, damping: 0.45, avoidOverlap: 0.7 }, stabilization: { iterations: 250, fit: true } },
+  interaction: { hover: true, tooltipDelay: 120, hideEdgesOnDrag: true, keyboard: false },
+  nodes: { shape: 'dot', scaling: { min: 10, max: 30, label: { enabled: true, min: 11, max: 16, drawThreshold: 7 } } },
+  edges: { smooth: { type: 'continuous', roundness: 0.2 }, selectionWidth: 2.5, width: 0.8 },
+})
+let ready = false
+net.once('stabilizationIterationsDone', () => { ready = true; net.setOptions({ physics: { enabled: false } }); $('loading').remove(); const id = decodeURIComponent(location.hash.slice(1)); if (id) focus(id) })
+
+// Which dots show: kind and file switches, the commits switch, the gaps-only switch.
+const fileOf = n => n.file.split('/').pop()
+const files = [...new Set(G.nodes.map(fileOf))]
+const on = { kind: Object.fromEntries([...Object.keys(G.kinds), 'commit'].map(k => [k, k !== 'commit'])), file: Object.fromEntries(files.map(f => [f, true])), gapsOnly: false }
+function apply() {
+  nodes.update(G.nodes.map(n => ({ id: n.id, hidden: !on.kind[n.kind] || !on.file[fileOf(n)] || (on.gapsOnly && !gapOf.has(n.id)) })))
+  nodes.update(G.commits.map(c => ({ id: 'c:' + c.hash, hidden: !on.kind.commit })))
+  edges.update(commitEdges.map(e => ({ id: e.id, hidden: !on.kind.commit })))
+}
+const row = (key, val, label, color, n, checked) => `<label class="row"><input type="checkbox" data-k="${key}" data-v="${esc(val)}" ${checked ? 'checked' : ''}><span class="dot" style="background:${color}"></span><span class="name">${esc(label)}</span><span class="n">${n}</span></label>`
+$('groups').innerHTML = '<h2>Show</h2>'
+  + row('gapsOnly', '1', 'Only items with a gap', COLOR.red, gapOf.size, false)
+  + Object.keys(G.kinds).map(k => row('kind', k, cap(many(k)), kindColor(k), G.kinds[k], true)).join('')
+  + row('kind', 'commit', 'Commits that name an item', COLOR.commit, G.commits.length, false)
+  + '<h2 style="margin-top:12px">Spec files</h2>'
+  + files.map(f => row('file', f, f, '#5b6b76', G.nodes.filter(n => fileOf(n) === f).length, true)).join('')
+$('groups').addEventListener('change', e => {
+  const i = e.target.closest('input'); if (!i) return
+  if (i.dataset.k === 'gapsOnly') on.gapsOnly = i.checked
+  else on[i.dataset.k][i.dataset.v] = i.checked
+  apply()
+})
+
+// Item info: where it is, its gaps, what names it, what it names, its commits.
+const link = id => `<button class="link" data-id="${esc(id)}">${esc(id)} <span class="dim">${esc(byId.get(id)?.title ?? 'defined nowhere')}</span></button>`
+const list = (title, ids, none) => `<h3>${title} (${ids.length})</h3>` + (ids.length ? ids.map(link).join('') : `<p class="empty">${none}</p>`)
+function info(id) {
+  if (!id) { $('info').innerHTML = '<h2>Item</h2><p class="empty">Click a dot to see what names it and what it names.</p>'; return }
+  if (id.startsWith('c:')) {
+    const c = G.commits.find(x => 'c:' + x.hash === id)
+    $('info').innerHTML = `<h2>Commit</h2><div class="id">${esc(c.hash)}</div><p class="t">${esc(c.subject)}</p><p class="where">${esc(c.date)} · ${esc(c.who)}</p>` + list('Names', c.ids, 'It names no item.')
+    return
+  }
+  const n = byId.get(id), gs = gapOf.get(id) ?? [], cs = commitsOf(id)
+  $('info').innerHTML = `<h2>${n ? esc(n.kind) + (n.withdrawn ? ' · withdrawn' : '') : 'Not defined'}</h2><div class="id">${esc(id)}</div>`
+    + (n ? `<p class="t">${esc(n.title)}</p><p class="where">${esc(n.file)}:${n.line}</p>` : '<p class="t">Named in the spec, but no heading or bullet defines it.</p>')
+    + (gs.length ? gs.map(g => `<span class="flag">${esc(LABEL[g.type] ?? g.type)}</span>`).join('') : '<span class="flag ok">No gap</span>')
+    + list('Named by', [...(inb.get(id) ?? [])], 'No item names it.')
+    + list('Names', [...(out.get(id) ?? [])], 'It names no item.')
+    + `<h3>Commits (${cs.length})</h3>` + (cs.length ? cs.slice(0, 10).map(c => `<div class="commit"><span>${esc(c.hash)}</span>${esc(c.date)} · ${esc(c.subject)}</div>`).join('') + (cs.length > 10 ? `<p class="empty">and ${cs.length - 10} more</p>` : '') : '<p class="empty">No commit names it.</p>')
+}
+function focus(id) {
+  if (!nodes.get(id)) return
+  if (nodes.get(id).hidden) nodes.update({ id, hidden: false })
+  net.selectNodes([id]); info(id)
+  if (ready) net.focus(id, { scale: 1.3, animation: { duration: 400 } })
+  history.replaceState(null, '', '#' + encodeURIComponent(id))
+}
+net.on('click', p => p.nodes[0] ? focus(p.nodes[0]) : info(null))
+$('info').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) focus(b.dataset.id) })
+
+// Search by ID or title words.
+$('q').addEventListener('input', () => {
+  const q = $('q').value.trim().toLowerCase()
+  const hits = q ? G.nodes.filter(n => n.id.toLowerCase().includes(q) || n.title.toLowerCase().includes(q)).slice(0, 30) : []
+  $('hits').innerHTML = hits.map(n => `<li><button data-id="${esc(n.id)}">${esc(n.id)} <span class="dim">${esc(n.title)}</span></button></li>`).join('')
+})
+$('hits').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) focus(b.dataset.id) })
+
+info(null)
+$('foot').textContent = `${G.nodes.length} items · ${G.edges.length} links · ${G.commits.length} commits · ${G.gaps.length} gaps · read by ID patterns, no AI`
+}
+</script>
+</body>
+</html>

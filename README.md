@@ -160,6 +160,8 @@ The spec graph also runs on its own (Node 18+, no packages). A `.specgraph.json`
 ```
 node specgraph/specgraph.mjs <project> gaps          # counts and gaps
 node specgraph/specgraph.mjs <project> impact R12    # what names R12, and the commits that did
+node specgraph/specgraph.mjs <project> serve         # the same page at http://127.0.0.1:4321/, read again on each load
+node specgraph/specgraph.mjs <project> html out.html # a page: the gaps first, then any item's neighbourhood
 node --test specgraph/specgraph.test.mjs
 ```
 
