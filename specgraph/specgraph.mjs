@@ -13,7 +13,7 @@
 // It only reads the project: nothing is written there.
 import { execFileSync } from 'node:child_process'
 import { createServer } from 'node:http'
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -128,9 +128,17 @@ export function impact(g, id) {
 
 const title = (g, id) => { const n = g.nodes.find(x => x.id === id); return n ? `${id} ${n.title.slice(0, 70)}` : `${id} (not defined)` }
 
+// The page in its own folder, written only when it changed. A new folder gets a .gitignore of "*",
+// so the page, rebuilt after each chat turn, does not show as a change in git.
+export function writePage(out, html) {
+  const dir = dirname(out)
+  if (!existsSync(dir)) { mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, '.gitignore'), '*\n') }
+  if (!existsSync(out) || readFileSync(out, 'utf8') !== html) writeFileSync(out, html)
+}
+
 function main() {
   const [root, cmd = 'gaps', arg] = process.argv.slice(2)
-  if (!root) { console.error('Usage: specgraph.mjs <project> gaps | impact <ID> | brief | html <out.html> | serve [port] | json [out.json]'); process.exit(2) }
+  if (!root) { console.error('Usage: specgraph.mjs <project> gaps | impact <ID> | brief [out.html] | html <out.html> | serve [port] | json [out.json]'); process.exit(2) }
   const file = join(root, '.specgraph.json')
   const cfg = existsSync(file) ? { ...DEFAULTS, ...JSON.parse(readFileSync(file, 'utf8')) } : DEFAULTS
   const g = build(root, cfg)
@@ -155,6 +163,7 @@ function main() {
     const by = t => list.filter(x => x.type === t).map(x => x.id)
     const covers = (cfg.covers ?? []).map(([k, b]) => `${k} with no ${b}`)
     console.log(JSON.stringify({ folder: cfg.specs, items: g.nodes.length, kinds, missing: by('missing'), duplicate: by('duplicate'), uncovered: by('uncovered'), uncoveredMeans: covers.join(', '), unused: by('unused') }))
+    if (arg) writePage(arg, page(g, cfg))
   } else if (cmd === 'impact') {
     if (!arg) { console.error('Name an ID: impact R12'); process.exit(2) }
     const r = impact(g, arg)

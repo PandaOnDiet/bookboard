@@ -200,11 +200,13 @@ async function loadDecisions($: Engine) {
 // INV-038 spec graph: the project's spec IDs and their gaps, read by specgraph/specgraph.mjs with node.
 // No specs folder (exit 3), no node, or any failure: nothing is shown.
 const SPECGRAPH = ($: Engine) => [$.plugin.root.replace(/\\/g, '/') + '/specgraph/specgraph.mjs']
+// The graph page, rewritten with each brief (session start and after each turn); open it from disk.
+const SPEC_PAGE = 'specgraph-out/graph.html'
 async function loadSpecs($: Engine) {
   const root = await rootOf($, await read($, project))
   let found: Specs | null = null
   try {
-    const { exitCode, stdout, stderr } = await $.process.run(['node', ...SPECGRAPH($), root, 'brief'], { cwd: root, timeoutMs: 15000 })
+    const { exitCode, stdout, stderr } = await $.process.run(['node', ...SPECGRAPH($), root, 'brief', root + '/' + SPEC_PAGE], { cwd: root, timeoutMs: 15000 })
     if (exitCode === 0) found = JSON.parse(stdout.trim().split('\n').pop() ?? '')
     else if (exitCode !== 3) await log($, 'specgraph failed: ' + clip(stderr, 200))
   } catch (err) { await log($, 'specgraph failed: ' + String(err)) }

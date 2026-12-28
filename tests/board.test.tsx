@@ -574,7 +574,7 @@ test('the spec graph gaps reach Claude and the Notes tab, and the tool answers i
   on('prompt.submit', (_: any, e: any) => ({ text: e.text, context: e.context }))
   await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
   expect(calls[0]?.[1]).toMatch(/\/specgraph\/specgraph\.mjs$/)
-  expect(calls[0]?.slice(2)).toEqual(['D:/Proj', 'brief'])
+  expect(calls[0]?.slice(2)).toEqual(['D:/Proj', 'brief', 'D:/Proj/specgraph-out/graph.html'])
   const ctx = (((await $.prompt.submit({ text: 'go' } as any)) as any).context ?? []).join('\n')
   expect(ctx).toContain('Spec graph: 134 items in specs/ (66 rule, 16 decision, 52 criterion); gaps: 9 rule with no criterion (R3, R11, R28, R29, R30, R31, R32, R34 (+1 more)); 1 named nowhere else (D-02)')
   expect(ctx).toContain('action impact')

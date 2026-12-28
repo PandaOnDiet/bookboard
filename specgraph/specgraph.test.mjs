@@ -2,10 +2,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { build, gaps, impact, page, parseFile, DEFAULTS } from './specgraph.mjs'
+import { build, gaps, impact, page, parseFile, writePage, DEFAULTS } from './specgraph.mjs'
 
 // Sample specs in the shapes Vokora uses; all content is made up.
 const SPEC = `# Spec
@@ -90,5 +90,19 @@ test('page: the graph is written into the view, and spec text cannot close its s
     assert.equal(g.nodes.find(n => n.id === 'R5').title, 'Odd title </script><b>x</b>.')
     assert.ok(!data.includes('</'))
     assert.deepEqual(g.gaps.filter(x => x.type === 'uncovered').map(x => x.id), ['R4', 'R5'])
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('writePage: a new folder gets a .gitignore of *, and a kept .gitignore is not touched', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'specgraph-'))
+  try {
+    const out = join(dir, 'specgraph-out', 'graph.html')
+    writePage(out, '<p>one</p>')
+    assert.equal(readFileSync(join(dir, 'specgraph-out', '.gitignore'), 'utf8'), '*\n')
+    writeFileSync(join(dir, 'specgraph-out', '.gitignore'), 'kept\n')
+    writePage(out, '<p>two</p>')
+    assert.equal(readFileSync(out, 'utf8'), '<p>two</p>')
+    assert.equal(readFileSync(join(dir, 'specgraph-out', '.gitignore'), 'utf8'), 'kept\n')
+    assert.ok(existsSync(out))
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })

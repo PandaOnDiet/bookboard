@@ -160,10 +160,12 @@ The spec graph also runs on its own (Node 18+, no packages). A `.specgraph.json`
 ```
 node specgraph/specgraph.mjs <project> gaps          # counts and gaps
 node specgraph/specgraph.mjs <project> impact R12    # what names R12, and the commits that did
+node specgraph/specgraph.mjs <project> html out.html # the network page as one file: open it from disk
 node specgraph/specgraph.mjs <project> serve         # the same page at http://127.0.0.1:4321/, read again on each load
-node specgraph/specgraph.mjs <project> html out.html # a page: the gaps first, then any item's neighbourhood
 node --test specgraph/specgraph.test.mjs
 ```
+
+Bookboard writes the page to `<project>/specgraph-out/graph.html` when a session starts and after each chat turn. A new `specgraph-out/` folder gets a `.gitignore` of `*`, so the page never shows as a change in git.
 
 The demo sprint (sample project, all fictional) is a real git repo built by a script, replayed through the plugin:
 
