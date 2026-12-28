@@ -29,6 +29,9 @@ type Track = {
 }
 const NO_TRACK: Track = { sprint: null, stories: [], news: [], offPlan: 0, commits: 0, stalled: [], due: '', error: '' }
 const track = atom({ plugin: 'bookboard', key: 'track' } as const, NO_TRACK, { shape: 'track-1' })
+// The spec graph's counts and gaps (specgraph/specgraph.mjs brief); null when the project has no specs folder.
+type Specs = { folder: string; items: number; kinds: Record<string, number>; missing: string[]; duplicate: string[]; uncovered: string[]; uncoveredMeans: string; unused: string[] }
+const specs = atom({ plugin: 'bookboard', key: 'specs' } as const, null as Specs | null, { shape: 'specs-1' })
 const replies = atom({ plugin: 'bookboard', key: 'replies' } as const, [] as string[], { shape: 'replies-1' })
 // The folder picker is folded away until "⇄ Switch" is pressed.
 const switching = atom({ plugin: 'bookboard', key: 'switching' } as const, false, { shape: 'switching-1' })
@@ -194,6 +197,40 @@ async function loadDecisions($: Engine) {
   return found
 }
 
+// INV-038 spec graph: the project's spec IDs and their gaps, read by specgraph/specgraph.mjs with node.
+// No specs folder (exit 3), no node, or any failure: nothing is shown.
+const SPECGRAPH = ($: Engine) => [$.plugin.root.replace(/\\/g, '/') + '/specgraph/specgraph.mjs']
+async function loadSpecs($: Engine) {
+  const root = await rootOf($, await read($, project))
+  let found: Specs | null = null
+  try {
+    const { exitCode, stdout, stderr } = await $.process.run(['node', ...SPECGRAPH($), root, 'brief'], { cwd: root, timeoutMs: 15000 })
+    if (exitCode === 0) found = JSON.parse(stdout.trim().split('\n').pop() ?? '')
+    else if (exitCode !== 3) await log($, 'specgraph failed: ' + clip(stderr, 200))
+  } catch (err) { await log($, 'specgraph failed: ' + String(err)) }
+  await update($, specs, () => found)
+}
+// What touches one spec ID, for Claude's board tool.
+async function specImpact($: Engine, id: string) {
+  const root = await rootOf($, await read($, project))
+  try {
+    const { exitCode, stdout, stderr } = await $.process.run(['node', ...SPECGRAPH($), root, 'impact', id], { cwd: root, timeoutMs: 15000 })
+    return exitCode === 0 ? stdout.trim() : exitCode === 3 ? 'This project has no specs folder, so there is no spec graph.' : 'The spec graph failed: ' + clip(stderr, 200)
+  } catch (err) { return 'The spec graph could not run (is node installed?): ' + String(err) }
+}
+// The gaps in one line for Claude and the panel.
+function specsLine(g: Specs | null) {
+  if (!g) return ''
+  const few = (ids: string[]) => ids.slice(0, 8).join(', ') + (ids.length > 8 ? ` (+${ids.length - 8} more)` : '')
+  const parts = [
+    g.missing.length ? `${g.missing.length} named but defined nowhere (${few(g.missing)})` : '',
+    g.duplicate.length ? `${g.duplicate.length} defined twice (${few(g.duplicate)})` : '',
+    g.uncovered.length ? `${g.uncovered.length} ${g.uncoveredMeans || 'not covered'} (${few(g.uncovered)})` : '',
+    g.unused.length ? `${g.unused.length} named nowhere else (${few(g.unused)})` : '',
+  ].filter(Boolean)
+  return `${g.items} items in ${g.folder}/ (${Object.entries(g.kinds).map(([k, n]) => n + ' ' + k).join(', ')}); ` + (parts.length ? 'gaps: ' + parts.join('; ') : 'no gaps')
+}
+
 // INV-034 Optera sprint, reminders and track check.
 // The plan lives in Optera; the board reads the current sprint once a session (and on Refresh).
 const OPTERA = 'optera'
@@ -346,7 +383,7 @@ function findItem(items: Item[], match: string) {
 
 // INV-028 board summary on every prompt (see prompt.submit).
 // The board in a few lines, for Claude: what is open, what is parked, the standing notes.
-function summary(text: string, name: string, decs: Decision[] = [], t: Track = NO_TRACK) {
+function summary(text: string, name: string, decs: Decision[] = [], t: Track = NO_TRACK, g: Specs | null = null) {
   // A note that names a rule, such as "(R5)", is sent as its id alone: the rule's words live in the spec.
   const rule = /\((R\d+)\)/
   const items = parse(text).filter(i => !(i.sec === 'Pinned notes' && rule.test(i.title)))
@@ -364,6 +401,7 @@ function summary(text: string, name: string, decs: Decision[] = [], t: Track = N
     ...(rules.length ? [`Rules pinned by id (read them in the project's decision records before acting on one): ${rules.join(', ')}`] : []),
     ...(decs.length ? ['Decisions (from git): ' + decs.slice(0, 5).map(d => clip(d.text, 100)).join('; ')] : []),
     ...(tl ? ['Track check (Optera and git): ' + tl] : []),
+    ...(g ? [`Spec graph: ${specsLine(g)}. Before changing what a spec ID covers, call the ${TOOL} tool with action impact and the ID as match.`] : []),
     `Pinned notes are standing instructions. Change the board only with the ${TOOL} tool (list, add, note, move, unpin): start a task when you begin it, mark it Done only when it is really finished. Keep titles short and concrete; put the key words in **bold**. A note is one line of at most ${NOTE_MAX} characters. Write each decision in its commit message as a line "Decision: <what> — <why>". When a task is an Optera story, start its title with the story id.`].join('\n')
 }
 
@@ -403,7 +441,8 @@ type BoardCall = { action?: string; title?: string; match?: string; to?: string;
 async function serve($: Engine, a: BoardCall) {
   const name = nameOf(await rootOf($, await read($, project)))
   const text = await reload($)
-  if (a.action === 'list' || !a.action) return text ? summary(text, name, await read($, decisions), await read($, track)) : `No board in ${name} yet. Add a task to create it.`
+  if (a.action === 'impact') return a.match?.trim() ? specImpact($, a.match.trim()) : 'Give the spec ID as match, such as R12.'
+  if (a.action === 'list' || !a.action) return text ? summary(text, name, await read($, decisions), await read($, track), await read($, specs)) : `No board in ${name} yet. Add a task to create it.`
   if (a.action === 'add' || a.action === 'note') {
     if (!a.title?.trim()) return 'Give a title.'
     const why = await add($, a.action === 'add' ? 'To do' : 'Pinned notes', a.title)
@@ -421,7 +460,7 @@ async function serve($: Engine, a: BoardCall) {
     await move($, { ...item, title }, to)
     return to ? `Moved to ${to}: ${clip(item.title, 100)}` : `Unpinned: ${clip(item.title, 100)}`
   }
-  return 'Unknown action. Use list, add, note, move or unpin.'
+  return 'Unknown action. Use list, add, note, move, unpin or impact.'
 }
 
 // The board picked for a chat folder, kept in $.store so the next chat there opens on it.
@@ -439,6 +478,7 @@ async function useProject($: Engine, dir: string) {
 async function refreshAll($: Engine, isStart: boolean) {
   const text = await reload($)
   await loadDecisions($)
+  await loadSpecs($)
   await loadTrack($, isStart)
   return text
 }
@@ -456,13 +496,13 @@ export const register: Register = on => {
         + 'Name an item with a few of its words (match). Start a task when you begin it; mark it Done only when the work is really finished. '
         + `A note is one line of at most ${NOTE_MAX} characters. When a task is an Optera story, start its title with the story id. `
         + 'Decisions are not kept on the board: write each one in its commit message as a line "Decision: <what> — <why>", and list shows them back from git, '
-        + 'with the track check of the current Optera sprint.',
+        + 'with the track check of the current Optera sprint. impact (match: a spec ID such as R12) says what names that ID in the specs and which commits did.',
       inputSchema: {
         type: 'object',
         properties: {
-          action: { type: 'string', enum: ['list', 'add', 'note', 'move', 'unpin'] },
+          action: { type: 'string', enum: ['list', 'add', 'note', 'move', 'unpin', 'impact'] },
           title: { type: 'string', description: `For add and note: short and concrete, key words in **bold**; a note at most ${NOTE_MAX} characters.` },
-          match: { type: 'string', description: 'For move and unpin: a few words of the item.' },
+          match: { type: 'string', description: 'For move and unpin: a few words of the item. For impact: the spec ID, such as R12.' },
           to: { type: 'string', enum: SECTIONS.filter(s => s !== 'Pinned notes'), description: 'For move.' },
           reason: { type: 'string', description: 'For a move to Parked: why.' },
         },
@@ -484,6 +524,7 @@ export const register: Register = on => {
     await reload($)
     await openPane($, 'start')
     await loadDecisions($)
+    await loadSpecs($)
     await loadTrack($, true)
     const found = await findFolders($)
     await log($, 'workspace folders: ' + JSON.stringify(found))
@@ -511,8 +552,9 @@ export const register: Register = on => {
   on('turn.complete', async ($, e, next) => {
     const ran = await next(e)
     await reload($)
-    // A turn may have committed a decision.
+    // A turn may have committed a decision or changed a spec.
     await loadDecisions($)
+    await loadSpecs($)
     const text = (ran.text ?? '').trim()
     if (text) {
       await update($, replies, list => [...list, text].slice(-50))
@@ -585,7 +627,7 @@ export const register: Register = on => {
     const t = await read($, track)
     if (!text && !t.sprint) return next(e)
     const name = nameOf(await rootOf($, await read($, project)))
-    const ctx = text ? summary(text, name, await read($, decisions), t) : 'Track check (Optera and git): ' + trackLine(t)
+    const ctx = text ? summary(text, name, await read($, decisions), t, await read($, specs)) : 'Track check (Optera and git): ' + trackLine(t)
     return next({ ...e, context: [...(e.context ?? []), ctx] })
   })
 
@@ -816,6 +858,10 @@ export const register: Register = on => {
       </Box>
     )
 
+    // INV-038 one line of spec gaps under the decisions.
+    const sg = await read($, specs)
+    const specLine = sg ? <Text key="specs" dimColor>{'Spec graph: ' + specsLine(sg)}</Text> : null
+
     return (
       <Box flexDirection="column" gap={1}>
         {header}
@@ -836,6 +882,7 @@ export const register: Register = on => {
                 })()} />}
               {card('Pinned notes', of('Pinned notes'))}
               {decisionCard}
+              {specLine}
             </Box>
           : <Box key="todo" flexDirection="column" gap={1}>
               {twiceCard}

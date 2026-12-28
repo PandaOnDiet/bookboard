@@ -12,7 +12,7 @@ const BOARD = 'D:/Proj/.board/board.md'
 const START = '# Board\n\n## Pinned notes\n\n## To do\n- [ ] Write spec _(added 2026-10-01)_\n\n## In progress\n\n## Parked\n\n## Done\n'
 
 // What git and Optera answer in a test; by default the folder is no git repository and not linked to Optera.
-type Ext = { git?: (argv: readonly string[]) => string; optera?: (tool: string, args: any) => unknown; env?: Record<string, string> }
+type Ext = { git?: (argv: readonly string[]) => string; optera?: (tool: string, args: any) => unknown; env?: Record<string, string>; node?: (argv: readonly string[]) => { exitCode: number; stdout: string } }
 // An in-memory disk with a VS Code workspace that lists D:/Proj and ../Other.
 function engine(on: any, files: Record<string, string>, ext: Ext = {}) {
   const pane = { isOpen: false }
@@ -47,7 +47,10 @@ function engine(on: any, files: Record<string, string>, ext: Ext = {}) {
   on('store.get', (_: any, e: any) => ({ value: kept[e.key] }))
   on('store.set', (_: any, e: any) => { kept[e.key] = e.value; return { value: undefined } })
   on('fs.exists', (_: any, e: any) => ({ value: at(e.path) in files }))
-  on('process.run', (_: any, e: any) => ({ value: ext.git
+  // node runs the spec graph; with no node fake the project has no specs folder (exit 3).
+  on('process.run', (_: any, e: any) => ({ value: e.argv[0] === 'node'
+    ? { stderr: '', ...(ext.node ? ext.node(e.argv) : { exitCode: 3, stdout: '' }) }
+    : ext.git
     ? { exitCode: 0, stdout: ext.git(e.argv), stderr: '' }
     : { exitCode: 128, stdout: '', stderr: 'fatal: not a git repository' } }))
   on('mcp.call', (_: any, e: any) => ({ value: ext.optera && e.server === 'optera'
@@ -556,4 +559,40 @@ test('BOOKBOARD_TODAY fixes the date for new lines and ages; anything else is ig
   const ui = await $.ui.mount(PANE)
   expect(await ui.find({ type: 'Text', text: 'added 2 d ago' })).toBeTruthy()
   await ui.unmount()
+})
+
+const BRIEF = { folder: 'specs', items: 134, kinds: { rule: 66, decision: 16, criterion: 52 }, missing: [], duplicate: [],
+  uncovered: ['R3', 'R11', 'R28', 'R29', 'R30', 'R31', 'R32', 'R34', 'R35'], uncoveredMeans: 'rule with no criterion', unused: ['D-02'] }
+
+test('the spec graph gaps reach Claude and the Notes tab, and the tool answers impact', async ($, on) => {
+  const calls: string[][] = []
+  engine(on, { [BOARD]: START }, { node: argv => {
+    calls.push([...argv])
+    return argv.includes('brief') ? { exitCode: 0, stdout: JSON.stringify(BRIEF) + '\n' }
+      : { exitCode: 0, stdout: 'R5 The extension never touches credentials.\n  named by: AC-45; AC-46\n' }
+  } })
+  on('prompt.submit', (_: any, e: any) => ({ text: e.text, context: e.context }))
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  expect(calls[0]?.[1]).toMatch(/\/specgraph\/specgraph\.mjs$/)
+  expect(calls[0]?.slice(2)).toEqual(['D:/Proj', 'brief'])
+  const ctx = (((await $.prompt.submit({ text: 'go' } as any)) as any).context ?? []).join('\n')
+  expect(ctx).toContain('Spec graph: 134 items in specs/ (66 rule, 16 decision, 52 criterion); gaps: 9 rule with no criterion (R3, R11, R28, R29, R30, R31, R32, R34 (+1 more)); 1 named nowhere else (D-02)')
+  expect(ctx).toContain('action impact')
+  const said = await $.tool.call({ tool: 'mcp__bookboard__board', action: 'impact', match: 'R5' } as any)
+  expect(JSON.stringify(said)).toContain('named by: AC-45')
+  expect(calls.at(-1)?.slice(2)).toEqual(['D:/Proj', 'impact', 'R5'])
+  const ui = await $.ui.mount(PANE)
+  await ui.press({ key: 'tab:notes' })
+  expect((await ui.find({ type: 'Text', text: /^Spec graph: 134 items/ }))).toBeTruthy()
+  await ui.unmount()
+})
+
+test('a project with no specs folder shows no spec graph, and impact says why', async ($, on) => {
+  engine(on, { [BOARD]: START })
+  on('prompt.submit', (_: any, e: any) => ({ text: e.text, context: e.context }))
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  const ctx = (((await $.prompt.submit({ text: 'go' } as any)) as any).context ?? []).join('\n')
+  expect(ctx).not.toContain('Spec graph')
+  const said = await $.tool.call({ tool: 'mcp__bookboard__board', action: 'impact', match: 'R5' } as any)
+  expect(JSON.stringify(said)).toContain('no specs folder')
 })
