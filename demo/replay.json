@@ -1,0 +1,3710 @@
+[
+ {
+  "day": "2026-12-15",
+  "title": "Sprint opens",
+  "what": "Priya plans SP-1 with three stories. Asha starts the board; each task starts with its story id.",
+  "board": "# Board\n\n## Pinned notes\n- Never store card data on our server (R5) _(2026-12-15)_\n\n## In progress\n\n## To do\n- [ ] ST-1 **Book an appointment** _(added 2026-12-15)_\n- [ ] ST-2 **Pay online** _(added 2026-12-15)_\n- [ ] ST-3 **SMS reminders** _(added 2026-12-15)_\n\n## Parked\n\n## Done\n",
+  "commits": [
+   {
+    "hash": "ee848cc",
+    "who": "Asha (demo)",
+    "date": "2026-12-15",
+    "subject": "Start the board for SP-1"
+   },
+   {
+    "hash": "2c3c8db",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-15",
+    "subject": "SP-1 planned: booking, payments, reminders"
+   }
+  ],
+  "sprint": {
+   "sprint_id": "SP-1",
+   "name": "Booking and payments",
+   "start_date": "2026-12-15",
+   "end_date": "2026-12-26",
+   "status": "active",
+   "stories": [
+    {
+     "story_id": "ST-1",
+     "title": "Book an appointment",
+     "status": "Not started"
+    },
+    {
+     "story_id": "ST-2",
+     "title": "Pay online",
+     "status": "Not started"
+    },
+    {
+     "story_id": "ST-3",
+     "title": "SMS reminders",
+     "status": "Not started"
+    }
+   ]
+  },
+  "i": 0,
+  "toasts": [],
+  "context": "Bookboard for Demo (.board/board.md), as it stands now:\nIn progress: none\nTo do: ST-1 **Book an appointment**; ST-2 **Pay online**; ST-3 **SMS reminders**\nParked: none\nPinned notes: none\nRules pinned by id (read them in the project's decision records before acting on one): R5\nTrack check (Optera and git): SP-1 Booking and payments: 0 of 3 stories done · 2 of 2 commits this week name no story of this sprint\nPinned notes are standing instructions. Change the board only with the mcp__bookboard__board tool (list, add, note, move, unpin): start a task when you begin it, mark it Done only when it is really finished. Keep titles short and concrete; put the key words in **bold**. A note is one line of at most 120 characters. Write each decision in its commit message as a line \"Decision: <what> — <why>\". When a task is an Optera story, start its title with the story id.",
+  "tasks": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Text",
+    "text": "0 in progress · 3 to do · 0 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 3",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Text",
+    "text": "Track check SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "0 of 3 stories done",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "2 of 2 commits this week name no story of this sprint",
+    "key": null
+   },
+   {
+    "type": "Input",
+    "text": "Add a task…",
+    "key": "newtask"
+   },
+   {
+    "type": "Text",
+    "text": "In progress 0",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "0",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "Nothing here.",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "To do 3",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "3",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-1 **Book an appointment**",
+    "key": "md:Todo:0"
+   },
+   {
+    "type": "Text",
+    "text": "added today",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-2 **Pay online**",
+    "key": "md:Todo:1"
+   },
+   {
+    "type": "Text",
+    "text": "added today",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:1"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:1"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-3 **SMS reminders**",
+    "key": "md:Todo:2"
+   },
+   {
+    "type": "Text",
+    "text": "added today",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:2"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:2"
+   }
+  ],
+  "notes": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Text",
+    "text": "0 in progress · 3 to do · 0 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 3",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Input",
+    "text": "Pin a note (one line, at most 120 characters)…",
+    "key": "newnote"
+   },
+   {
+    "type": "Text",
+    "text": "Pinned notes 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Never store card data on our server (R5)",
+    "key": "md:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "pinned today",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Unpin",
+    "key": "Unpin:Pinnednotes:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "Decisions from git · 0",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "from git · 0",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "None yet. Claude writes each decision in its commit message as a \"Decision:\" line.",
+    "key": null
+   }
+  ]
+ },
+ {
+  "day": "2026-12-16",
+  "title": "A decision, in a commit",
+  "what": "Asha writes the payment decision as a Decision: line in her commit. Ben starts ST-1.",
+  "board": "# Board\n\n## Pinned notes\n- Never store card data on our server (R5) _(2026-12-15)_\n\n## In progress\n- [ ] ST-1 **Book an appointment** _(started 2026-12-16)_\n- [ ] ST-2 **Pay online** _(started 2026-12-16)_\n\n## To do\n- [ ] ST-3 **SMS reminders** _(added 2026-12-15)_\n\n## Parked\n\n## Done\n",
+  "commits": [
+   {
+    "hash": "fe0a536",
+    "who": "Ben (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-1 booking form"
+   },
+   {
+    "hash": "ae6d3b0",
+    "who": "Asha (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-2 hosted payment page skeleton"
+   },
+   {
+    "hash": "2d073eb",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-16",
+    "subject": "SP-1: ST-1 and ST-2 started"
+   },
+   {
+    "hash": "ee848cc",
+    "who": "Asha (demo)",
+    "date": "2026-12-15",
+    "subject": "Start the board for SP-1"
+   },
+   {
+    "hash": "2c3c8db",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-15",
+    "subject": "SP-1 planned: booking, payments, reminders"
+   }
+  ],
+  "sprint": {
+   "sprint_id": "SP-1",
+   "name": "Booking and payments",
+   "start_date": "2026-12-15",
+   "end_date": "2026-12-26",
+   "status": "active",
+   "stories": [
+    {
+     "story_id": "ST-1",
+     "title": "Book an appointment",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-2",
+     "title": "Pay online",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-3",
+     "title": "SMS reminders",
+     "status": "Not started"
+    }
+   ]
+  },
+  "i": 1,
+  "toasts": [
+   "Bookboard: ST-1 is now In progress · ST-2 is now In progress"
+  ],
+  "context": "Bookboard for Demo (.board/board.md), as it stands now:\nIn progress: ST-1 **Book an appointment**; ST-2 **Pay online**\nTo do: ST-3 **SMS reminders**\nParked: none\nPinned notes: none\nRules pinned by id (read them in the project's decision records before acting on one): R5\nDecisions (from git): Payments use the provider's hosted page — no card data reaches our server (R5)\nTrack check (Optera and git): SP-1 Booking and payments: 0 of 3 stories done · 2 of 5 commits this week name no story of this sprint · new in Optera: ST-1 is now In progress; ST-2 is now In progress\nPinned notes are standing instructions. Change the board only with the mcp__bookboard__board tool (list, add, note, move, unpin): start a task when you begin it, mark it Done only when it is really finished. Keep titles short and concrete; put the key words in **bold**. A note is one line of at most 120 characters. Write each decision in its commit message as a line \"Decision: <what> — <why>\". When a task is an Optera story, start its title with the story id.",
+  "tasks": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Text",
+    "text": "2 in progress · 1 to do · 0 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 3",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Text",
+    "text": "Track check SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "0 of 3 stories done",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "2 of 5 commits this week name no story of this sprint",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "New: ST-1 is now In progress",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "New: ST-2 is now In progress",
+    "key": null
+   },
+   {
+    "type": "Input",
+    "text": "Add a task…",
+    "key": "newtask"
+   },
+   {
+    "type": "Text",
+    "text": "In progress 2",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "2",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-1 **Book an appointment**",
+    "key": "md:Inprogress:0"
+   },
+   {
+    "type": "Text",
+    "text": "started today",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "✓ Done",
+    "key": "Done:Inprogress:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Inprogress:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-2 **Pay online**",
+    "key": "md:Inprogress:1"
+   },
+   {
+    "type": "Text",
+    "text": "started today",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "✓ Done",
+    "key": "Done:Inprogress:1"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Inprogress:1"
+   },
+   {
+    "type": "Text",
+    "text": "To do 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-3 **SMS reminders**",
+    "key": "md:Todo:0"
+   },
+   {
+    "type": "Text",
+    "text": "added yesterday",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:0"
+   }
+  ],
+  "notes": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Text",
+    "text": "2 in progress · 1 to do · 0 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 3",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Input",
+    "text": "Pin a note (one line, at most 120 characters)…",
+    "key": "newnote"
+   },
+   {
+    "type": "Text",
+    "text": "Pinned notes 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Never store card data on our server (R5)",
+    "key": "md:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "pinned yesterday",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Unpin",
+    "key": "Unpin:Pinnednotes:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "Decisions from git · 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "from git · 1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Payments use the provider's hosted page — no card data reaches our server (R5)  \n_Asha (demo) · 2026-12-16 · ae6d3b0_",
+    "key": "dec:0"
+   }
+  ]
+ },
+ {
+  "day": "2026-12-17",
+  "title": "Two people edit the board",
+  "what": "Asha and Ben each add a task to the same section on different branches. Git merges the board with merge=union: both lines are kept, no conflict to fix.",
+  "board": "# Board\n\n## Pinned notes\n- Never store card data on our server (R5) _(2026-12-15)_\n\n## In progress\n- [ ] ST-1 **Book an appointment** _(started 2026-12-16)_\n- [ ] ST-2 **Pay online** _(started 2026-12-16)_\n\n## To do\n- [ ] ST-3 **SMS reminders** _(added 2026-12-15)_\n- [ ] ST-2 **Payment result webhook** _(added 2026-12-17)_\n- [ ] ST-1 **Time-slot picker** _(added 2026-12-17)_\n\n## Parked\n\n## Done\n",
+  "commits": [
+   {
+    "hash": "5385514",
+    "who": "Ben (demo)",
+    "date": "2026-12-17",
+    "subject": "Merge ben/slots"
+   },
+   {
+    "hash": "d139585",
+    "who": "Asha (demo)",
+    "date": "2026-12-17",
+    "subject": "ST-2 webhook task"
+   },
+   {
+    "hash": "e64ff88",
+    "who": "Ben (demo)",
+    "date": "2026-12-17",
+    "subject": "ST-1 time-slot picker task"
+   },
+   {
+    "hash": "fe0a536",
+    "who": "Ben (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-1 booking form"
+   },
+   {
+    "hash": "ae6d3b0",
+    "who": "Asha (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-2 hosted payment page skeleton"
+   },
+   {
+    "hash": "2d073eb",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-16",
+    "subject": "SP-1: ST-1 and ST-2 started"
+   },
+   {
+    "hash": "ee848cc",
+    "who": "Asha (demo)",
+    "date": "2026-12-15",
+    "subject": "Start the board for SP-1"
+   },
+   {
+    "hash": "2c3c8db",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-15",
+    "subject": "SP-1 planned: booking, payments, reminders"
+   }
+  ],
+  "sprint": {
+   "sprint_id": "SP-1",
+   "name": "Booking and payments",
+   "start_date": "2026-12-15",
+   "end_date": "2026-12-26",
+   "status": "active",
+   "stories": [
+    {
+     "story_id": "ST-1",
+     "title": "Book an appointment",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-2",
+     "title": "Pay online",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-3",
+     "title": "SMS reminders",
+     "status": "Not started"
+    }
+   ]
+  },
+  "i": 2,
+  "toasts": [],
+  "context": "Bookboard for Demo (.board/board.md), as it stands now:\nIn progress: ST-1 **Book an appointment**; ST-2 **Pay online**\nTo do: ST-3 **SMS reminders**; ST-2 **Payment result webhook**; ST-1 **Time-slot picker**\nParked: none\nPinned notes: none\nRules pinned by id (read them in the project's decision records before acting on one): R5\nDecisions (from git): Payments use the provider's hosted page — no card data reaches our server (R5)\nTrack check (Optera and git): SP-1 Booking and payments: 0 of 3 stories done · 2 of 7 commits this week name no story of this sprint\nPinned notes are standing instructions. Change the board only with the mcp__bookboard__board tool (list, add, note, move, unpin): start a task when you begin it, mark it Done only when it is really finished. Keep titles short and concrete; put the key words in **bold**. A note is one line of at most 120 characters. Write each decision in its commit message as a line \"Decision: <what> — <why>\". When a task is an Optera story, start its title with the story id.",
+  "tasks": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Text",
+    "text": "2 in progress · 3 to do · 0 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 5",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Text",
+    "text": "Track check SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "0 of 3 stories done",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "2 of 7 commits this week name no story of this sprint",
+    "key": null
+   },
+   {
+    "type": "Input",
+    "text": "Add a task…",
+    "key": "newtask"
+   },
+   {
+    "type": "Text",
+    "text": "In progress 2",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "2",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-1 **Book an appointment**",
+    "key": "md:Inprogress:0"
+   },
+   {
+    "type": "Text",
+    "text": "started yesterday",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "✓ Done",
+    "key": "Done:Inprogress:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Inprogress:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-2 **Pay online**",
+    "key": "md:Inprogress:1"
+   },
+   {
+    "type": "Text",
+    "text": "started yesterday",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "✓ Done",
+    "key": "Done:Inprogress:1"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Inprogress:1"
+   },
+   {
+    "type": "Text",
+    "text": "To do 3",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "3",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-3 **SMS reminders**",
+    "key": "md:Todo:0"
+   },
+   {
+    "type": "Text",
+    "text": "added 2 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-2 **Payment result webhook**",
+    "key": "md:Todo:1"
+   },
+   {
+    "type": "Text",
+    "text": "added today",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:1"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:1"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-1 **Time-slot picker**",
+    "key": "md:Todo:2"
+   },
+   {
+    "type": "Text",
+    "text": "added today",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:2"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:2"
+   }
+  ],
+  "notes": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Text",
+    "text": "2 in progress · 3 to do · 0 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 5",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Input",
+    "text": "Pin a note (one line, at most 120 characters)…",
+    "key": "newnote"
+   },
+   {
+    "type": "Text",
+    "text": "Pinned notes 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Never store card data on our server (R5)",
+    "key": "md:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "pinned 2 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Unpin",
+    "key": "Unpin:Pinnednotes:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "Decisions from git · 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "from git · 1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Payments use the provider's hosted page — no card data reaches our server (R5)  \n_Asha (demo) · 2026-12-16 · ae6d3b0_",
+    "key": "dec:0"
+   }
+  ]
+ },
+ {
+  "day": "2026-12-19",
+  "title": "The PM changes the plan",
+  "what": "Priya accepts ST-1, adds ST-4 and marks ST-3 started in Optera. The next chat shows what changed since the last look.",
+  "board": "# Board\n\n## Pinned notes\n- Never store card data on our server (R5) _(2026-12-15)_\n\n## In progress\n- [ ] ST-2 **Pay online** _(started 2026-12-16)_\n\n## To do\n- [ ] ST-4 **Cancel a booking** _(added 2026-12-19)_\n- [ ] ST-3 **SMS reminders** _(added 2026-12-15)_\n- [ ] ST-2 **Payment result webhook** _(added 2026-12-17)_\n- [ ] ST-1 **Time-slot picker** _(added 2026-12-17)_\n\n## Parked\n\n## Done\n- [x] ST-1 **Book an appointment** _(done 2026-12-19)_\n",
+  "commits": [
+   {
+    "hash": "810866a",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-19",
+    "subject": "SP-1: ST-3 started"
+   },
+   {
+    "hash": "8b4dd53",
+    "who": "Ben (demo)",
+    "date": "2026-12-19",
+    "subject": "ST-1 done; ST-4 on the board"
+   },
+   {
+    "hash": "79eb302",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-19",
+    "subject": "SP-1: ST-1 accepted; ST-4 Cancel a booking added"
+   },
+   {
+    "hash": "5385514",
+    "who": "Ben (demo)",
+    "date": "2026-12-17",
+    "subject": "Merge ben/slots"
+   },
+   {
+    "hash": "d139585",
+    "who": "Asha (demo)",
+    "date": "2026-12-17",
+    "subject": "ST-2 webhook task"
+   },
+   {
+    "hash": "e64ff88",
+    "who": "Ben (demo)",
+    "date": "2026-12-17",
+    "subject": "ST-1 time-slot picker task"
+   },
+   {
+    "hash": "fe0a536",
+    "who": "Ben (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-1 booking form"
+   },
+   {
+    "hash": "ae6d3b0",
+    "who": "Asha (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-2 hosted payment page skeleton"
+   },
+   {
+    "hash": "2d073eb",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-16",
+    "subject": "SP-1: ST-1 and ST-2 started"
+   },
+   {
+    "hash": "ee848cc",
+    "who": "Asha (demo)",
+    "date": "2026-12-15",
+    "subject": "Start the board for SP-1"
+   },
+   {
+    "hash": "2c3c8db",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-15",
+    "subject": "SP-1 planned: booking, payments, reminders"
+   }
+  ],
+  "sprint": {
+   "sprint_id": "SP-1",
+   "name": "Booking and payments",
+   "start_date": "2026-12-15",
+   "end_date": "2026-12-26",
+   "status": "active",
+   "stories": [
+    {
+     "story_id": "ST-1",
+     "title": "Book an appointment",
+     "status": "Done"
+    },
+    {
+     "story_id": "ST-2",
+     "title": "Pay online",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-3",
+     "title": "SMS reminders",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-4",
+     "title": "Cancel a booking",
+     "status": "Not started"
+    }
+   ]
+  },
+  "i": 3,
+  "toasts": [
+   "Bookboard: ST-1 is now Done · ST-3 is now In progress"
+  ],
+  "context": "Bookboard for Demo (.board/board.md), as it stands now:\nIn progress: ST-2 **Pay online**\nTo do: ST-4 **Cancel a booking**; ST-3 **SMS reminders**; ST-2 **Payment result webhook**; ST-1 **Time-slot picker**\nParked: none\nPinned notes: none\nRules pinned by id (read them in the project's decision records before acting on one): R5\nDecisions (from git): Payments use the provider's hosted page — no card data reaches our server (R5)\nTrack check (Optera and git): SP-1 Booking and payments: 1 of 4 stories done · 2 of 10 commits this week name no story of this sprint · new in Optera: ST-1 is now Done; ST-3 is now In progress; ST-4 added to SP-1\nPinned notes are standing instructions. Change the board only with the mcp__bookboard__board tool (list, add, note, move, unpin): start a task when you begin it, mark it Done only when it is really finished. Keep titles short and concrete; put the key words in **bold**. A note is one line of at most 120 characters. Write each decision in its commit message as a line \"Decision: <what> — <why>\". When a task is an Optera story, start its title with the story id.",
+  "tasks": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Text",
+    "text": "1 in progress · 4 to do · 1 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 5",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Text",
+    "text": "Track check SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1 of 4 stories done",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "2 of 10 commits this week name no story of this sprint",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "New: ST-1 is now Done",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "New: ST-3 is now In progress",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "New: ST-4 added to SP-1",
+    "key": null
+   },
+   {
+    "type": "Input",
+    "text": "Add a task…",
+    "key": "newtask"
+   },
+   {
+    "type": "Text",
+    "text": "In progress 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-2 **Pay online**",
+    "key": "md:Inprogress:0"
+   },
+   {
+    "type": "Text",
+    "text": "started 3 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "✓ Done",
+    "key": "Done:Inprogress:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Inprogress:0"
+   },
+   {
+    "type": "Text",
+    "text": "To do 4",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "4",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-4 **Cancel a booking**",
+    "key": "md:Todo:0"
+   },
+   {
+    "type": "Text",
+    "text": "added today",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-3 **SMS reminders**",
+    "key": "md:Todo:1"
+   },
+   {
+    "type": "Text",
+    "text": "added 4 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:1"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:1"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-2 **Payment result webhook**",
+    "key": "md:Todo:2"
+   },
+   {
+    "type": "Text",
+    "text": "added 2 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:2"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:2"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-1 **Time-slot picker**",
+    "key": "md:Todo:3"
+   },
+   {
+    "type": "Text",
+    "text": "added 2 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:3"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:3"
+   },
+   {
+    "type": "Text",
+    "text": "Done 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Archive all",
+    "key": "archive"
+   },
+   {
+    "type": "Markdown",
+    "text": "~~ST-1 **Book an appointment**~~",
+    "key": "md:Done:0"
+   },
+   {
+    "type": "Text",
+    "text": "done today",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Reopen",
+    "key": "Reopen:Done:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Done:0"
+   }
+  ],
+  "notes": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Text",
+    "text": "1 in progress · 4 to do · 1 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 5",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Input",
+    "text": "Pin a note (one line, at most 120 characters)…",
+    "key": "newnote"
+   },
+   {
+    "type": "Text",
+    "text": "Pinned notes 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Never store card data on our server (R5)",
+    "key": "md:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "pinned 4 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Unpin",
+    "key": "Unpin:Pinnednotes:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "Decisions from git · 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "from git · 1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Payments use the provider's hosted page — no card data reaches our server (R5)  \n_Asha (demo) · 2026-12-16 · ae6d3b0_",
+    "key": "dec:0"
+   }
+  ]
+ },
+ {
+  "day": "2026-12-22",
+  "title": "A decision is reversed",
+  "what": "Asha replaces the hosted page with embedded card fields and writes why. The board shows the new decision first, the old one under it.",
+  "board": "# Board\n\n## Pinned notes\n- Never store card data on our server (R5) _(2026-12-15)_\n\n## In progress\n- [ ] ST-2 **Pay online** _(started 2026-12-16)_\n\n## To do\n- [ ] ST-4 **Cancel a booking** _(added 2026-12-19)_\n- [ ] ST-3 **SMS reminders** _(added 2026-12-15)_\n- [ ] ST-2 **Payment result webhook** _(added 2026-12-17)_\n- [ ] ST-1 **Time-slot picker** _(added 2026-12-17)_\n\n## Parked\n\n## Done\n- [x] ST-1 **Book an appointment** _(done 2026-12-19)_\n",
+  "commits": [
+   {
+    "hash": "b380ada",
+    "who": "Asha (demo)",
+    "date": "2026-12-22",
+    "subject": "ST-2 switch to embedded card fields"
+   },
+   {
+    "hash": "810866a",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-19",
+    "subject": "SP-1: ST-3 started"
+   },
+   {
+    "hash": "8b4dd53",
+    "who": "Ben (demo)",
+    "date": "2026-12-19",
+    "subject": "ST-1 done; ST-4 on the board"
+   },
+   {
+    "hash": "79eb302",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-19",
+    "subject": "SP-1: ST-1 accepted; ST-4 Cancel a booking added"
+   },
+   {
+    "hash": "5385514",
+    "who": "Ben (demo)",
+    "date": "2026-12-17",
+    "subject": "Merge ben/slots"
+   },
+   {
+    "hash": "d139585",
+    "who": "Asha (demo)",
+    "date": "2026-12-17",
+    "subject": "ST-2 webhook task"
+   },
+   {
+    "hash": "e64ff88",
+    "who": "Ben (demo)",
+    "date": "2026-12-17",
+    "subject": "ST-1 time-slot picker task"
+   },
+   {
+    "hash": "fe0a536",
+    "who": "Ben (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-1 booking form"
+   },
+   {
+    "hash": "ae6d3b0",
+    "who": "Asha (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-2 hosted payment page skeleton"
+   },
+   {
+    "hash": "2d073eb",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-16",
+    "subject": "SP-1: ST-1 and ST-2 started"
+   },
+   {
+    "hash": "ee848cc",
+    "who": "Asha (demo)",
+    "date": "2026-12-15",
+    "subject": "Start the board for SP-1"
+   },
+   {
+    "hash": "2c3c8db",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-15",
+    "subject": "SP-1 planned: booking, payments, reminders"
+   }
+  ],
+  "sprint": {
+   "sprint_id": "SP-1",
+   "name": "Booking and payments",
+   "start_date": "2026-12-15",
+   "end_date": "2026-12-26",
+   "status": "active",
+   "stories": [
+    {
+     "story_id": "ST-1",
+     "title": "Book an appointment",
+     "status": "Done"
+    },
+    {
+     "story_id": "ST-2",
+     "title": "Pay online",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-3",
+     "title": "SMS reminders",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-4",
+     "title": "Cancel a booking",
+     "status": "Not started"
+    }
+   ]
+  },
+  "i": 4,
+  "toasts": [],
+  "context": "Bookboard for Demo (.board/board.md), as it stands now:\nIn progress: ST-2 **Pay online**\nTo do: ST-4 **Cancel a booking**; ST-3 **SMS reminders**; ST-2 **Payment result webhook**; ST-1 **Time-slot picker**\nParked: none\nPinned notes: none\nRules pinned by id (read them in the project's decision records before acting on one): R5\nDecisions (from git): Payments move to the provider's embedded card fields — the hosted page cannot keep the clinic's…; Payments use the provider's hosted page — no card data reaches our server (R5)\nTrack check (Optera and git): SP-1 Booking and payments: 1 of 4 stories done · 0 of 9 commits this week name no story of this sprint\nPinned notes are standing instructions. Change the board only with the mcp__bookboard__board tool (list, add, note, move, unpin): start a task when you begin it, mark it Done only when it is really finished. Keep titles short and concrete; put the key words in **bold**. A note is one line of at most 120 characters. Write each decision in its commit message as a line \"Decision: <what> — <why>\". When a task is an Optera story, start its title with the story id.",
+  "tasks": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Text",
+    "text": "1 in progress · 4 to do · 1 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 5",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Text",
+    "text": "Track check SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1 of 4 stories done",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "0 of 9 commits this week name no story of this sprint",
+    "key": null
+   },
+   {
+    "type": "Input",
+    "text": "Add a task…",
+    "key": "newtask"
+   },
+   {
+    "type": "Text",
+    "text": "In progress 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-2 **Pay online**",
+    "key": "md:Inprogress:0"
+   },
+   {
+    "type": "Text",
+    "text": "started 6 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "✓ Done",
+    "key": "Done:Inprogress:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Inprogress:0"
+   },
+   {
+    "type": "Text",
+    "text": "To do 4",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "4",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-4 **Cancel a booking**",
+    "key": "md:Todo:0"
+   },
+   {
+    "type": "Text",
+    "text": "added 3 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-3 **SMS reminders**",
+    "key": "md:Todo:1"
+   },
+   {
+    "type": "Text",
+    "text": "added 7 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:1"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:1"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-2 **Payment result webhook**",
+    "key": "md:Todo:2"
+   },
+   {
+    "type": "Text",
+    "text": "added 5 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:2"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:2"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-1 **Time-slot picker**",
+    "key": "md:Todo:3"
+   },
+   {
+    "type": "Text",
+    "text": "added 5 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:3"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:3"
+   },
+   {
+    "type": "Text",
+    "text": "Done 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Archive all",
+    "key": "archive"
+   },
+   {
+    "type": "Markdown",
+    "text": "~~ST-1 **Book an appointment**~~",
+    "key": "md:Done:0"
+   },
+   {
+    "type": "Text",
+    "text": "done 3 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Reopen",
+    "key": "Reopen:Done:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Done:0"
+   }
+  ],
+  "notes": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Text",
+    "text": "1 in progress · 4 to do · 1 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 5",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Input",
+    "text": "Pin a note (one line, at most 120 characters)…",
+    "key": "newnote"
+   },
+   {
+    "type": "Text",
+    "text": "Pinned notes 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Never store card data on our server (R5)",
+    "key": "md:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "pinned 7 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Unpin",
+    "key": "Unpin:Pinnednotes:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "Decisions from git · 2",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "from git · 2",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Payments move to the provider's embedded card fields — the hosted page cannot keep the clinic's branding; card data still never reaches our server (R5)  \n_Asha (demo) · 2026-12-22 · b380ada_",
+    "key": "dec:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "Payments use the provider's hosted page — no card data reaches our server (R5)  \n_Asha (demo) · 2026-12-16 · ae6d3b0_",
+    "key": "dec:1"
+   }
+  ]
+ },
+ {
+  "day": "2026-12-23",
+  "title": "Same task, two moves",
+  "what": "Asha marks the webhook Done; Ben parks it on his branch. Git keeps both lines. Bookboard finds the task in two places and asks which to keep.",
+  "board": "# Board\n\n## Pinned notes\n- Never store card data on our server (R5) _(2026-12-15)_\n\n## In progress\n- [ ] ST-2 **Pay online** _(started 2026-12-16)_\n\n## To do\n- [ ] ST-4 **Cancel a booking** _(added 2026-12-19)_\n- [ ] ST-3 **SMS reminders** _(added 2026-12-15)_\n- [ ] ST-1 **Time-slot picker** _(added 2026-12-17)_\n\n## Parked\n- [ ] ST-2 **Payment result webhook** — waiting on provider sandbox keys _(parked 2026-12-23)_\n\n## Done\n- [x] ST-2 **Payment result webhook** _(done 2026-12-23)_\n- [x] ST-1 **Book an appointment** _(done 2026-12-19)_\n",
+  "commits": [
+   {
+    "hash": "5e4689b",
+    "who": "Ben (demo)",
+    "date": "2026-12-23",
+    "subject": "Merge ben/park"
+   },
+   {
+    "hash": "998a97e",
+    "who": "Asha (demo)",
+    "date": "2026-12-23",
+    "subject": "ST-2 payment result webhook"
+   },
+   {
+    "hash": "5e1aeb3",
+    "who": "Ben (demo)",
+    "date": "2026-12-23",
+    "subject": "Park the webhook: no sandbox keys yet"
+   },
+   {
+    "hash": "b380ada",
+    "who": "Asha (demo)",
+    "date": "2026-12-22",
+    "subject": "ST-2 switch to embedded card fields"
+   },
+   {
+    "hash": "810866a",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-19",
+    "subject": "SP-1: ST-3 started"
+   },
+   {
+    "hash": "8b4dd53",
+    "who": "Ben (demo)",
+    "date": "2026-12-19",
+    "subject": "ST-1 done; ST-4 on the board"
+   },
+   {
+    "hash": "79eb302",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-19",
+    "subject": "SP-1: ST-1 accepted; ST-4 Cancel a booking added"
+   },
+   {
+    "hash": "5385514",
+    "who": "Ben (demo)",
+    "date": "2026-12-17",
+    "subject": "Merge ben/slots"
+   },
+   {
+    "hash": "d139585",
+    "who": "Asha (demo)",
+    "date": "2026-12-17",
+    "subject": "ST-2 webhook task"
+   },
+   {
+    "hash": "e64ff88",
+    "who": "Ben (demo)",
+    "date": "2026-12-17",
+    "subject": "ST-1 time-slot picker task"
+   },
+   {
+    "hash": "fe0a536",
+    "who": "Ben (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-1 booking form"
+   },
+   {
+    "hash": "ae6d3b0",
+    "who": "Asha (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-2 hosted payment page skeleton"
+   },
+   {
+    "hash": "2d073eb",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-16",
+    "subject": "SP-1: ST-1 and ST-2 started"
+   },
+   {
+    "hash": "ee848cc",
+    "who": "Asha (demo)",
+    "date": "2026-12-15",
+    "subject": "Start the board for SP-1"
+   },
+   {
+    "hash": "2c3c8db",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-15",
+    "subject": "SP-1 planned: booking, payments, reminders"
+   }
+  ],
+  "sprint": {
+   "sprint_id": "SP-1",
+   "name": "Booking and payments",
+   "start_date": "2026-12-15",
+   "end_date": "2026-12-26",
+   "status": "active",
+   "stories": [
+    {
+     "story_id": "ST-1",
+     "title": "Book an appointment",
+     "status": "Done"
+    },
+    {
+     "story_id": "ST-2",
+     "title": "Pay online",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-3",
+     "title": "SMS reminders",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-4",
+     "title": "Cancel a booking",
+     "status": "Not started"
+    }
+   ]
+  },
+  "i": 5,
+  "toasts": [],
+  "context": "Bookboard for Demo (.board/board.md), as it stands now:\nIn progress: ST-2 **Pay online**\nTo do: ST-4 **Cancel a booking**; ST-3 **SMS reminders**; ST-1 **Time-slot picker**\nParked: ST-2 **Payment result webhook** — waiting on provider sandbox keys\nPinned notes: none\nIn two places, likely after a git merge (ask the person which to keep; the panel has a Keep button per copy): ST-2 **Payment result webhook** (Parked, Done)\nRules pinned by id (read them in the project's decision records before acting on one): R5\nDecisions (from git): Payments move to the provider's embedded card fields — the hosted page cannot keep the clinic's…; Payments use the provider's hosted page — no card data reaches our server (R5)\nTrack check (Optera and git): SP-1 Booking and payments: 1 of 4 stories done · 1 of 10 commits this week name no story of this sprint · stalled (no commit for 3 d): ST-3\nPinned notes are standing instructions. Change the board only with the mcp__bookboard__board tool (list, add, note, move, unpin): start a task when you begin it, mark it Done only when it is really finished. Keep titles short and concrete; put the key words in **bold**. A note is one line of at most 120 characters. Write each decision in its commit message as a line \"Decision: <what> — <why>\". When a task is an Optera story, start its title with the story id.",
+  "tasks": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Text",
+    "text": "1 in progress · 3 to do · 1 parked · 2 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 4",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Text",
+    "text": "⚠ In two places after a merge",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-2 **Payment result webhook**",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Keep in Parked (2026-12-23)",
+    "key": "keep:0:0"
+   },
+   {
+    "type": "Button",
+    "text": "Keep in Done (2026-12-23)",
+    "key": "keep:0:1"
+   },
+   {
+    "type": "Text",
+    "text": "Track check SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1 of 4 stories done",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1 of 10 commits this week name no story of this sprint",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "Stalled, no commit for 3 d: ST-3",
+    "key": null
+   },
+   {
+    "type": "Input",
+    "text": "Add a task…",
+    "key": "newtask"
+   },
+   {
+    "type": "Text",
+    "text": "In progress 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-2 **Pay online**",
+    "key": "md:Inprogress:0"
+   },
+   {
+    "type": "Text",
+    "text": "started 7 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "✓ Done",
+    "key": "Done:Inprogress:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Inprogress:0"
+   },
+   {
+    "type": "Text",
+    "text": "To do 3",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "3",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-4 **Cancel a booking**",
+    "key": "md:Todo:0"
+   },
+   {
+    "type": "Text",
+    "text": "added 4 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-3 **SMS reminders**",
+    "key": "md:Todo:1"
+   },
+   {
+    "type": "Text",
+    "text": "added 8 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:1"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:1"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-1 **Time-slot picker**",
+    "key": "md:Todo:2"
+   },
+   {
+    "type": "Text",
+    "text": "added 6 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:2"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:2"
+   },
+   {
+    "type": "Text",
+    "text": "Parked 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-2 **Payment result webhook** — waiting on provider sandbox keys",
+    "key": "md:Parked:0"
+   },
+   {
+    "type": "Text",
+    "text": "parked today",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Unpark",
+    "key": "Unpark:Parked:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Parked:0"
+   },
+   {
+    "type": "Text",
+    "text": "Done 2",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "2",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Archive all",
+    "key": "archive"
+   },
+   {
+    "type": "Markdown",
+    "text": "~~ST-1 **Book an appointment**~~",
+    "key": "md:Done:0"
+   },
+   {
+    "type": "Text",
+    "text": "done 4 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Reopen",
+    "key": "Reopen:Done:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Done:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "~~ST-2 **Payment result webhook**~~",
+    "key": "md:Done:1"
+   },
+   {
+    "type": "Text",
+    "text": "done today",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Reopen",
+    "key": "Reopen:Done:1"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Done:1"
+   }
+  ],
+  "notes": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Text",
+    "text": "1 in progress · 3 to do · 1 parked · 2 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 4",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Input",
+    "text": "Pin a note (one line, at most 120 characters)…",
+    "key": "newnote"
+   },
+   {
+    "type": "Text",
+    "text": "Pinned notes 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Never store card data on our server (R5)",
+    "key": "md:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "pinned 8 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Unpin",
+    "key": "Unpin:Pinnednotes:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "Decisions from git · 2",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "from git · 2",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Payments move to the provider's embedded card fields — the hosted page cannot keep the clinic's branding; card data still never reaches our server (R5)  \n_Asha (demo) · 2026-12-22 · b380ada_",
+    "key": "dec:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "Payments use the provider's hosted page — no card data reaches our server (R5)  \n_Asha (demo) · 2026-12-16 · ae6d3b0_",
+    "key": "dec:1"
+   }
+  ]
+ },
+ {
+  "day": "2026-12-23",
+  "title": "One copy kept",
+  "what": "Asha presses Keep in Done. The parked copy goes; the board is back to one line per task.",
+  "board": "# Board\n\n## Pinned notes\n- Never store card data on our server (R5) _(2026-12-15)_\n\n## In progress\n- [ ] ST-2 **Pay online** _(started 2026-12-16)_\n\n## To do\n- [ ] ST-4 **Cancel a booking** _(added 2026-12-19)_\n- [ ] ST-3 **SMS reminders** _(added 2026-12-15)_\n- [ ] ST-1 **Time-slot picker** _(added 2026-12-17)_\n\n## Parked\n\n## Done\n- [x] ST-2 **Payment result webhook** _(done 2026-12-23)_\n- [x] ST-1 **Book an appointment** _(done 2026-12-19)_\n",
+  "commits": [
+   {
+    "hash": "428b1fc",
+    "who": "Asha (demo)",
+    "date": "2026-12-23",
+    "subject": "Board: keep the webhook in Done"
+   },
+   {
+    "hash": "5e4689b",
+    "who": "Ben (demo)",
+    "date": "2026-12-23",
+    "subject": "Merge ben/park"
+   },
+   {
+    "hash": "998a97e",
+    "who": "Asha (demo)",
+    "date": "2026-12-23",
+    "subject": "ST-2 payment result webhook"
+   },
+   {
+    "hash": "5e1aeb3",
+    "who": "Ben (demo)",
+    "date": "2026-12-23",
+    "subject": "Park the webhook: no sandbox keys yet"
+   },
+   {
+    "hash": "b380ada",
+    "who": "Asha (demo)",
+    "date": "2026-12-22",
+    "subject": "ST-2 switch to embedded card fields"
+   },
+   {
+    "hash": "810866a",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-19",
+    "subject": "SP-1: ST-3 started"
+   },
+   {
+    "hash": "8b4dd53",
+    "who": "Ben (demo)",
+    "date": "2026-12-19",
+    "subject": "ST-1 done; ST-4 on the board"
+   },
+   {
+    "hash": "79eb302",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-19",
+    "subject": "SP-1: ST-1 accepted; ST-4 Cancel a booking added"
+   },
+   {
+    "hash": "5385514",
+    "who": "Ben (demo)",
+    "date": "2026-12-17",
+    "subject": "Merge ben/slots"
+   },
+   {
+    "hash": "d139585",
+    "who": "Asha (demo)",
+    "date": "2026-12-17",
+    "subject": "ST-2 webhook task"
+   },
+   {
+    "hash": "e64ff88",
+    "who": "Ben (demo)",
+    "date": "2026-12-17",
+    "subject": "ST-1 time-slot picker task"
+   },
+   {
+    "hash": "fe0a536",
+    "who": "Ben (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-1 booking form"
+   },
+   {
+    "hash": "ae6d3b0",
+    "who": "Asha (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-2 hosted payment page skeleton"
+   },
+   {
+    "hash": "2d073eb",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-16",
+    "subject": "SP-1: ST-1 and ST-2 started"
+   },
+   {
+    "hash": "ee848cc",
+    "who": "Asha (demo)",
+    "date": "2026-12-15",
+    "subject": "Start the board for SP-1"
+   },
+   {
+    "hash": "2c3c8db",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-15",
+    "subject": "SP-1 planned: booking, payments, reminders"
+   }
+  ],
+  "sprint": {
+   "sprint_id": "SP-1",
+   "name": "Booking and payments",
+   "start_date": "2026-12-15",
+   "end_date": "2026-12-26",
+   "status": "active",
+   "stories": [
+    {
+     "story_id": "ST-1",
+     "title": "Book an appointment",
+     "status": "Done"
+    },
+    {
+     "story_id": "ST-2",
+     "title": "Pay online",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-3",
+     "title": "SMS reminders",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-4",
+     "title": "Cancel a booking",
+     "status": "Not started"
+    }
+   ]
+  },
+  "i": 6,
+  "toasts": [],
+  "context": "Bookboard for Demo (.board/board.md), as it stands now:\nIn progress: ST-2 **Pay online**\nTo do: ST-4 **Cancel a booking**; ST-3 **SMS reminders**; ST-1 **Time-slot picker**\nParked: none\nPinned notes: none\nRules pinned by id (read them in the project's decision records before acting on one): R5\nDecisions (from git): Payments move to the provider's embedded card fields — the hosted page cannot keep the clinic's…; Payments use the provider's hosted page — no card data reaches our server (R5)\nTrack check (Optera and git): SP-1 Booking and payments: 1 of 4 stories done · 2 of 11 commits this week name no story of this sprint · stalled (no commit for 3 d): ST-3\nPinned notes are standing instructions. Change the board only with the mcp__bookboard__board tool (list, add, note, move, unpin): start a task when you begin it, mark it Done only when it is really finished. Keep titles short and concrete; put the key words in **bold**. A note is one line of at most 120 characters. Write each decision in its commit message as a line \"Decision: <what> — <why>\". When a task is an Optera story, start its title with the story id.",
+  "tasks": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Text",
+    "text": "1 in progress · 3 to do · 2 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 4",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Text",
+    "text": "Track check SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1 of 4 stories done",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "2 of 11 commits this week name no story of this sprint",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "Stalled, no commit for 3 d: ST-3",
+    "key": null
+   },
+   {
+    "type": "Input",
+    "text": "Add a task…",
+    "key": "newtask"
+   },
+   {
+    "type": "Text",
+    "text": "In progress 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-2 **Pay online**",
+    "key": "md:Inprogress:0"
+   },
+   {
+    "type": "Text",
+    "text": "started 7 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "✓ Done",
+    "key": "Done:Inprogress:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Inprogress:0"
+   },
+   {
+    "type": "Text",
+    "text": "To do 3",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "3",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-4 **Cancel a booking**",
+    "key": "md:Todo:0"
+   },
+   {
+    "type": "Text",
+    "text": "added 4 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-3 **SMS reminders**",
+    "key": "md:Todo:1"
+   },
+   {
+    "type": "Text",
+    "text": "added 8 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:1"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:1"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-1 **Time-slot picker**",
+    "key": "md:Todo:2"
+   },
+   {
+    "type": "Text",
+    "text": "added 6 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:2"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:2"
+   },
+   {
+    "type": "Text",
+    "text": "Done 2",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "2",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Archive all",
+    "key": "archive"
+   },
+   {
+    "type": "Markdown",
+    "text": "~~ST-1 **Book an appointment**~~",
+    "key": "md:Done:0"
+   },
+   {
+    "type": "Text",
+    "text": "done 4 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Reopen",
+    "key": "Reopen:Done:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Done:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "~~ST-2 **Payment result webhook**~~",
+    "key": "md:Done:1"
+   },
+   {
+    "type": "Text",
+    "text": "done today",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Reopen",
+    "key": "Reopen:Done:1"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Done:1"
+   }
+  ],
+  "notes": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Text",
+    "text": "1 in progress · 3 to do · 2 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 4",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Input",
+    "text": "Pin a note (one line, at most 120 characters)…",
+    "key": "newnote"
+   },
+   {
+    "type": "Text",
+    "text": "Pinned notes 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Never store card data on our server (R5)",
+    "key": "md:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "pinned 8 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Unpin",
+    "key": "Unpin:Pinnednotes:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "Decisions from git · 2",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "from git · 2",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Payments move to the provider's embedded card fields — the hosted page cannot keep the clinic's branding; card data still never reaches our server (R5)  \n_Asha (demo) · 2026-12-22 · b380ada_",
+    "key": "dec:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "Payments use the provider's hosted page — no card data reaches our server (R5)  \n_Asha (demo) · 2026-12-16 · ae6d3b0_",
+    "key": "dec:1"
+   }
+  ]
+ },
+ {
+  "day": "2026-12-24",
+  "title": "Off the plan",
+  "what": "Ben spends the morning on lint and README fixes, which name no story. ST-3 has been started for five days with no commit. The track check counts both.",
+  "board": "# Board\n\n## Pinned notes\n- Never store card data on our server (R5) _(2026-12-15)_\n\n## In progress\n- [ ] ST-2 **Pay online** _(started 2026-12-16)_\n\n## To do\n- [ ] ST-4 **Cancel a booking** _(added 2026-12-19)_\n- [ ] ST-3 **SMS reminders** _(added 2026-12-15)_\n- [ ] ST-1 **Time-slot picker** _(added 2026-12-17)_\n\n## Parked\n\n## Done\n- [x] ST-2 **Payment result webhook** _(done 2026-12-23)_\n- [x] ST-1 **Book an appointment** _(done 2026-12-19)_\n",
+  "commits": [
+   {
+    "hash": "74a79ea",
+    "who": "Asha (demo)",
+    "date": "2026-12-24",
+    "subject": "ST-4 cancel a booking: first cut"
+   },
+   {
+    "hash": "9d044d3",
+    "who": "Ben (demo)",
+    "date": "2026-12-24",
+    "subject": "Fix the README run line"
+   },
+   {
+    "hash": "2542500",
+    "who": "Ben (demo)",
+    "date": "2026-12-24",
+    "subject": "Upgrade the lint config"
+   },
+   {
+    "hash": "8089972",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-24",
+    "subject": "SP-1: ST-4 started"
+   },
+   {
+    "hash": "428b1fc",
+    "who": "Asha (demo)",
+    "date": "2026-12-23",
+    "subject": "Board: keep the webhook in Done"
+   },
+   {
+    "hash": "5e4689b",
+    "who": "Ben (demo)",
+    "date": "2026-12-23",
+    "subject": "Merge ben/park"
+   },
+   {
+    "hash": "998a97e",
+    "who": "Asha (demo)",
+    "date": "2026-12-23",
+    "subject": "ST-2 payment result webhook"
+   },
+   {
+    "hash": "5e1aeb3",
+    "who": "Ben (demo)",
+    "date": "2026-12-23",
+    "subject": "Park the webhook: no sandbox keys yet"
+   },
+   {
+    "hash": "b380ada",
+    "who": "Asha (demo)",
+    "date": "2026-12-22",
+    "subject": "ST-2 switch to embedded card fields"
+   },
+   {
+    "hash": "810866a",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-19",
+    "subject": "SP-1: ST-3 started"
+   },
+   {
+    "hash": "8b4dd53",
+    "who": "Ben (demo)",
+    "date": "2026-12-19",
+    "subject": "ST-1 done; ST-4 on the board"
+   },
+   {
+    "hash": "79eb302",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-19",
+    "subject": "SP-1: ST-1 accepted; ST-4 Cancel a booking added"
+   },
+   {
+    "hash": "5385514",
+    "who": "Ben (demo)",
+    "date": "2026-12-17",
+    "subject": "Merge ben/slots"
+   },
+   {
+    "hash": "d139585",
+    "who": "Asha (demo)",
+    "date": "2026-12-17",
+    "subject": "ST-2 webhook task"
+   },
+   {
+    "hash": "e64ff88",
+    "who": "Ben (demo)",
+    "date": "2026-12-17",
+    "subject": "ST-1 time-slot picker task"
+   },
+   {
+    "hash": "fe0a536",
+    "who": "Ben (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-1 booking form"
+   },
+   {
+    "hash": "ae6d3b0",
+    "who": "Asha (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-2 hosted payment page skeleton"
+   },
+   {
+    "hash": "2d073eb",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-16",
+    "subject": "SP-1: ST-1 and ST-2 started"
+   },
+   {
+    "hash": "ee848cc",
+    "who": "Asha (demo)",
+    "date": "2026-12-15",
+    "subject": "Start the board for SP-1"
+   },
+   {
+    "hash": "2c3c8db",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-15",
+    "subject": "SP-1 planned: booking, payments, reminders"
+   }
+  ],
+  "sprint": {
+   "sprint_id": "SP-1",
+   "name": "Booking and payments",
+   "start_date": "2026-12-15",
+   "end_date": "2026-12-26",
+   "status": "active",
+   "stories": [
+    {
+     "story_id": "ST-1",
+     "title": "Book an appointment",
+     "status": "Done"
+    },
+    {
+     "story_id": "ST-2",
+     "title": "Pay online",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-3",
+     "title": "SMS reminders",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-4",
+     "title": "Cancel a booking",
+     "status": "In progress"
+    }
+   ]
+  },
+  "i": 7,
+  "toasts": [
+   "Bookboard: SP-1 ends in 2 d with 3 open · ST-4 is now In progress"
+  ],
+  "context": "Bookboard for Demo (.board/board.md), as it stands now:\nIn progress: ST-2 **Pay online**\nTo do: ST-4 **Cancel a booking**; ST-3 **SMS reminders**; ST-1 **Time-slot picker**\nParked: none\nPinned notes: none\nRules pinned by id (read them in the project's decision records before acting on one): R5\nDecisions (from git): Payments move to the provider's embedded card fields — the hosted page cannot keep the clinic's…; Payments use the provider's hosted page — no card data reaches our server (R5)\nTrack check (Optera and git): SP-1 Booking and payments: 1 of 4 stories done · SP-1 ends in 2 d with 3 open · 4 of 11 commits this week name no story of this sprint · stalled (no commit for 3 d): ST-3 · new in Optera: ST-4 is now In progress\nPinned notes are standing instructions. Change the board only with the mcp__bookboard__board tool (list, add, note, move, unpin): start a task when you begin it, mark it Done only when it is really finished. Keep titles short and concrete; put the key words in **bold**. A note is one line of at most 120 characters. Write each decision in its commit message as a line \"Decision: <what> — <why>\". When a task is an Optera story, start its title with the story id.",
+  "tasks": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Markdown",
+    "text": "**⏰ SP-1 ends in 2 d with 3 open**",
+    "key": "due"
+   },
+   {
+    "type": "Text",
+    "text": "1 in progress · 3 to do · 2 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 4",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Text",
+    "text": "Track check SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1 of 4 stories done",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "4 of 11 commits this week name no story of this sprint",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "Stalled, no commit for 3 d: ST-3",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "New: ST-4 is now In progress",
+    "key": null
+   },
+   {
+    "type": "Input",
+    "text": "Add a task…",
+    "key": "newtask"
+   },
+   {
+    "type": "Text",
+    "text": "In progress 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-2 **Pay online**",
+    "key": "md:Inprogress:0"
+   },
+   {
+    "type": "Text",
+    "text": "started 8 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "✓ Done",
+    "key": "Done:Inprogress:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Inprogress:0"
+   },
+   {
+    "type": "Text",
+    "text": "To do 3",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "3",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-4 **Cancel a booking**",
+    "key": "md:Todo:0"
+   },
+   {
+    "type": "Text",
+    "text": "added 5 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-3 **SMS reminders**",
+    "key": "md:Todo:1"
+   },
+   {
+    "type": "Text",
+    "text": "added 9 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:1"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:1"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-1 **Time-slot picker**",
+    "key": "md:Todo:2"
+   },
+   {
+    "type": "Text",
+    "text": "added 7 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:2"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:2"
+   },
+   {
+    "type": "Text",
+    "text": "Done 2",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "2",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Archive all",
+    "key": "archive"
+   },
+   {
+    "type": "Markdown",
+    "text": "~~ST-1 **Book an appointment**~~",
+    "key": "md:Done:0"
+   },
+   {
+    "type": "Text",
+    "text": "done 5 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Reopen",
+    "key": "Reopen:Done:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Done:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "~~ST-2 **Payment result webhook**~~",
+    "key": "md:Done:1"
+   },
+   {
+    "type": "Text",
+    "text": "done yesterday",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Reopen",
+    "key": "Reopen:Done:1"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Done:1"
+   }
+  ],
+  "notes": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Markdown",
+    "text": "**⏰ SP-1 ends in 2 d with 3 open**",
+    "key": "due"
+   },
+   {
+    "type": "Text",
+    "text": "1 in progress · 3 to do · 2 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 4",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Input",
+    "text": "Pin a note (one line, at most 120 characters)…",
+    "key": "newnote"
+   },
+   {
+    "type": "Text",
+    "text": "Pinned notes 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Never store card data on our server (R5)",
+    "key": "md:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "pinned 9 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Unpin",
+    "key": "Unpin:Pinnednotes:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "Decisions from git · 2",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "from git · 2",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Payments move to the provider's embedded card fields — the hosted page cannot keep the clinic's branding; card data still never reaches our server (R5)  \n_Asha (demo) · 2026-12-22 · b380ada_",
+    "key": "dec:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "Payments use the provider's hosted page — no card data reaches our server (R5)  \n_Asha (demo) · 2026-12-16 · ae6d3b0_",
+    "key": "dec:1"
+   }
+  ]
+ },
+ {
+  "day": "2026-12-28",
+  "title": "A new chat, today",
+  "what": "SP-1 ended on 2026-12-26 with ST-3 and ST-4 open. A fresh chat opens: the reminder shows, and Claude gets the board, the decisions and the track check without a handoff.",
+  "board": "# Board\n\n## Pinned notes\n- Never store card data on our server (R5) _(2026-12-15)_\n\n## In progress\n- [ ] ST-2 **Pay online** _(started 2026-12-16)_\n\n## To do\n- [ ] ST-4 **Cancel a booking** _(added 2026-12-19)_\n- [ ] ST-3 **SMS reminders** _(added 2026-12-15)_\n- [ ] ST-1 **Time-slot picker** _(added 2026-12-17)_\n\n## Parked\n\n## Done\n- [x] ST-2 **Payment result webhook** _(done 2026-12-23)_\n- [x] ST-1 **Book an appointment** _(done 2026-12-19)_\n",
+  "commits": [
+   {
+    "hash": "74a79ea",
+    "who": "Asha (demo)",
+    "date": "2026-12-24",
+    "subject": "ST-4 cancel a booking: first cut"
+   },
+   {
+    "hash": "9d044d3",
+    "who": "Ben (demo)",
+    "date": "2026-12-24",
+    "subject": "Fix the README run line"
+   },
+   {
+    "hash": "2542500",
+    "who": "Ben (demo)",
+    "date": "2026-12-24",
+    "subject": "Upgrade the lint config"
+   },
+   {
+    "hash": "8089972",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-24",
+    "subject": "SP-1: ST-4 started"
+   },
+   {
+    "hash": "428b1fc",
+    "who": "Asha (demo)",
+    "date": "2026-12-23",
+    "subject": "Board: keep the webhook in Done"
+   },
+   {
+    "hash": "5e4689b",
+    "who": "Ben (demo)",
+    "date": "2026-12-23",
+    "subject": "Merge ben/park"
+   },
+   {
+    "hash": "998a97e",
+    "who": "Asha (demo)",
+    "date": "2026-12-23",
+    "subject": "ST-2 payment result webhook"
+   },
+   {
+    "hash": "5e1aeb3",
+    "who": "Ben (demo)",
+    "date": "2026-12-23",
+    "subject": "Park the webhook: no sandbox keys yet"
+   },
+   {
+    "hash": "b380ada",
+    "who": "Asha (demo)",
+    "date": "2026-12-22",
+    "subject": "ST-2 switch to embedded card fields"
+   },
+   {
+    "hash": "810866a",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-19",
+    "subject": "SP-1: ST-3 started"
+   },
+   {
+    "hash": "8b4dd53",
+    "who": "Ben (demo)",
+    "date": "2026-12-19",
+    "subject": "ST-1 done; ST-4 on the board"
+   },
+   {
+    "hash": "79eb302",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-19",
+    "subject": "SP-1: ST-1 accepted; ST-4 Cancel a booking added"
+   },
+   {
+    "hash": "5385514",
+    "who": "Ben (demo)",
+    "date": "2026-12-17",
+    "subject": "Merge ben/slots"
+   },
+   {
+    "hash": "d139585",
+    "who": "Asha (demo)",
+    "date": "2026-12-17",
+    "subject": "ST-2 webhook task"
+   },
+   {
+    "hash": "e64ff88",
+    "who": "Ben (demo)",
+    "date": "2026-12-17",
+    "subject": "ST-1 time-slot picker task"
+   },
+   {
+    "hash": "fe0a536",
+    "who": "Ben (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-1 booking form"
+   },
+   {
+    "hash": "ae6d3b0",
+    "who": "Asha (demo)",
+    "date": "2026-12-16",
+    "subject": "ST-2 hosted payment page skeleton"
+   },
+   {
+    "hash": "2d073eb",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-16",
+    "subject": "SP-1: ST-1 and ST-2 started"
+   },
+   {
+    "hash": "ee848cc",
+    "who": "Asha (demo)",
+    "date": "2026-12-15",
+    "subject": "Start the board for SP-1"
+   },
+   {
+    "hash": "2c3c8db",
+    "who": "Priya (demo PM)",
+    "date": "2026-12-15",
+    "subject": "SP-1 planned: booking, payments, reminders"
+   }
+  ],
+  "sprint": {
+   "sprint_id": "SP-1",
+   "name": "Booking and payments",
+   "start_date": "2026-12-15",
+   "end_date": "2026-12-26",
+   "status": "active",
+   "stories": [
+    {
+     "story_id": "ST-1",
+     "title": "Book an appointment",
+     "status": "Done"
+    },
+    {
+     "story_id": "ST-2",
+     "title": "Pay online",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-3",
+     "title": "SMS reminders",
+     "status": "In progress"
+    },
+    {
+     "story_id": "ST-4",
+     "title": "Cancel a booking",
+     "status": "In progress"
+    }
+   ]
+  },
+  "i": 8,
+  "toasts": [
+   "Bookboard: SP-1 ended 2 d ago with 3 open"
+  ],
+  "context": "Bookboard for Demo (.board/board.md), as it stands now:\nIn progress: ST-2 **Pay online**\nTo do: ST-4 **Cancel a booking**; ST-3 **SMS reminders**; ST-1 **Time-slot picker**\nParked: none\nPinned notes: none\nRules pinned by id (read them in the project's decision records before acting on one): R5\nDecisions (from git): Payments move to the provider's embedded card fields — the hosted page cannot keep the clinic's…; Payments use the provider's hosted page — no card data reaches our server (R5)\nTrack check (Optera and git): SP-1 Booking and payments: 1 of 4 stories done · SP-1 ended 2 d ago with 3 open · 4 of 8 commits this week name no story of this sprint · stalled (no commit for 3 d): ST-2, ST-3, ST-4\nPinned notes are standing instructions. Change the board only with the mcp__bookboard__board tool (list, add, note, move, unpin): start a task when you begin it, mark it Done only when it is really finished. Keep titles short and concrete; put the key words in **bold**. A note is one line of at most 120 characters. Write each decision in its commit message as a line \"Decision: <what> — <why>\". When a task is an Optera story, start its title with the story id.",
+  "tasks": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Markdown",
+    "text": "**⏰ SP-1 ended 2 d ago with 3 open**",
+    "key": "due"
+   },
+   {
+    "type": "Text",
+    "text": "1 in progress · 3 to do · 2 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 4",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Text",
+    "text": "Track check SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "SP-1 · Booking and payments",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1 of 4 stories done",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "4 of 8 commits this week name no story of this sprint",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "Stalled, no commit for 3 d: ST-2, ST-3, ST-4",
+    "key": null
+   },
+   {
+    "type": "Input",
+    "text": "Add a task…",
+    "key": "newtask"
+   },
+   {
+    "type": "Text",
+    "text": "In progress 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-2 **Pay online**",
+    "key": "md:Inprogress:0"
+   },
+   {
+    "type": "Text",
+    "text": "started 12 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "✓ Done",
+    "key": "Done:Inprogress:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Inprogress:0"
+   },
+   {
+    "type": "Text",
+    "text": "To do 3",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "3",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-4 **Cancel a booking**",
+    "key": "md:Todo:0"
+   },
+   {
+    "type": "Text",
+    "text": "added 9 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-3 **SMS reminders**",
+    "key": "md:Todo:1"
+   },
+   {
+    "type": "Text",
+    "text": "added 13 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:1"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:1"
+   },
+   {
+    "type": "Markdown",
+    "text": "ST-1 **Time-slot picker**",
+    "key": "md:Todo:2"
+   },
+   {
+    "type": "Text",
+    "text": "added 11 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "▶ Start",
+    "key": "Start:Todo:2"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Todo:2"
+   },
+   {
+    "type": "Text",
+    "text": "Done 2",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "2",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Archive all",
+    "key": "archive"
+   },
+   {
+    "type": "Markdown",
+    "text": "~~ST-1 **Book an appointment**~~",
+    "key": "md:Done:0"
+   },
+   {
+    "type": "Text",
+    "text": "done 9 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Reopen",
+    "key": "Reopen:Done:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Done:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "~~ST-2 **Payment result webhook**~~",
+    "key": "md:Done:1"
+   },
+   {
+    "type": "Text",
+    "text": "done 5 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Reopen",
+    "key": "Reopen:Done:1"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Done:1"
+   }
+  ],
+  "notes": [
+   {
+    "type": "Text",
+    "text": "Demo",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "⇄ Switch",
+    "key": "switch"
+   },
+   {
+    "type": "Button",
+    "text": "↻ Refresh",
+    "key": "refresh"
+   },
+   {
+    "type": "Button",
+    "text": "Close",
+    "key": "hide"
+   },
+   {
+    "type": "Markdown",
+    "text": "**⏰ SP-1 ended 2 d ago with 3 open**",
+    "key": "due"
+   },
+   {
+    "type": "Text",
+    "text": "1 in progress · 3 to do · 2 done",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "☑ Tasks 4",
+    "key": "tab:todo"
+   },
+   {
+    "type": "Button",
+    "text": "📌 Notes 1",
+    "key": "tab:notes"
+   },
+   {
+    "type": "Input",
+    "text": "Pin a note (one line, at most 120 characters)…",
+    "key": "newnote"
+   },
+   {
+    "type": "Text",
+    "text": "Pinned notes 1",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "1",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Never store card data on our server (R5)",
+    "key": "md:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "pinned 13 d ago",
+    "key": null
+   },
+   {
+    "type": "Button",
+    "text": "Unpin",
+    "key": "Unpin:Pinnednotes:0"
+   },
+   {
+    "type": "Button",
+    "text": "⋯",
+    "key": "menu:Pinnednotes:0"
+   },
+   {
+    "type": "Text",
+    "text": "Decisions from git · 2",
+    "key": null
+   },
+   {
+    "type": "Text",
+    "text": "from git · 2",
+    "key": null
+   },
+   {
+    "type": "Markdown",
+    "text": "Payments move to the provider's embedded card fields — the hosted page cannot keep the clinic's branding; card data still never reaches our server (R5)  \n_Asha (demo) · 2026-12-22 · b380ada_",
+    "key": "dec:0"
+   },
+   {
+    "type": "Markdown",
+    "text": "Payments use the provider's hosted page — no card data reaches our server (R5)  \n_Asha (demo) · 2026-12-16 · ae6d3b0_",
+    "key": "dec:1"
+   }
+  ]
+ }
+]

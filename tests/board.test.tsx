@@ -12,7 +12,7 @@ const BOARD = 'D:/Proj/.board/board.md'
 const START = '# Board\n\n## Pinned notes\n\n## To do\n- [ ] Write spec _(added 2026-10-01)_\n\n## In progress\n\n## Parked\n\n## Done\n'
 
 // What git and Optera answer in a test; by default the folder is no git repository and not linked to Optera.
-type Ext = { git?: (argv: readonly string[]) => string; optera?: (tool: string, args: any) => unknown }
+type Ext = { git?: (argv: readonly string[]) => string; optera?: (tool: string, args: any) => unknown; env?: Record<string, string> }
 // An in-memory disk with a VS Code workspace that lists D:/Proj and ../Other.
 function engine(on: any, files: Record<string, string>, ext: Ext = {}) {
   const pane = { isOpen: false }
@@ -26,7 +26,7 @@ function engine(on: any, files: Record<string, string>, ext: Ext = {}) {
   on('session.surfaces', () => ({ value: ['vscode'] }))
   on('session.root', () => ({ value: 'D:\\Proj' }))
   on('session.cwd', () => ({ value: 'D:\\Proj' }))
-  on('env.get', () => ({ value: 'C:\\AppData' }))
+  on('env.get', (_: any, e: any) => ({ value: ext.env?.[e.name] ?? 'C:\\AppData' }))
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
   // The engine hands paths over in Windows form; the fake disk keys them with /.
   const at = (p: string) => p.replace(/\\/g, '/')
@@ -493,4 +493,67 @@ test('saving the board sets git union merge for it, so two people\'s lines are b
   await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
   await $.tool.call({ tool: 'mcp__bookboard__board', action: 'add', title: 'Fix login' } as any)
   expect(files['D:/Proj/.board/.gitattributes']).toBe('board.md merge=union\n')
+})
+
+test('picking a folder closes the picker; a folder with no board keeps it open', async ($, on) => {
+  const files: Record<string, string> = { [BOARD]: START, 'D:/Other/.board/board.md': START.replace('Write spec', 'Other task') }
+  engine(on, files)
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  const ui = await $.ui.mount(PANE)
+  await ui.press({ key: 'switch' })
+  await ui.select({ key: 'folder', value: 'D:/Other' })
+  expect(await ui.find({ type: 'Markdown', text: /Other task/ })).toBeTruthy()
+  expect(await ui.find({ key: 'folder' })).toBeFalsy()
+  expect((await ui.find({ key: 'switch' }))?.text).toBe('⇄ Switch')
+  // A folder with no board yet: the picker stays, to pick another one.
+  delete files[BOARD]
+  await ui.press({ key: 'switch' })
+  await ui.select({ key: 'folder', value: 'D:/Proj' })
+  expect(await ui.find({ key: 'folder' })).toBeTruthy()
+  await ui.unmount()
+})
+
+// Dev A marked the task Done on the 28th; Dev B parked it on the 27th; git's union merge kept both lines.
+const MERGED = START.replace('## Parked\n', '## Parked\n- [ ] Fix **login** redirect — waiting on the API team _(parked 2026-12-27)_\n')
+  .replace('## Done\n', '## Done\n- [x] Fix **login** redirect _(done 2026-12-28)_\n')
+
+test('a task in two places after a merge is shown once to fix, newest copy first, and Claude is told', async ($, on) => {
+  const files: Record<string, string> = { [BOARD]: MERGED }
+  engine(on, files)
+  on('prompt.submit', (_: any, e: any) => ({ text: e.text, context: e.context }))
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  const ctx = (((await $.prompt.submit({ text: 'go' } as any)) as any).context ?? []).join('\n')
+  expect(ctx).toContain('In two places, likely after a git merge')
+  expect(ctx).toContain('Fix **login** redirect (Done, Parked)')
+  const ui = await $.ui.mount(PANE)
+  expect((await ui.find({ key: 'keep:0:0' }))?.text).toBe('Keep in Done (2026-12-28)')
+  expect((await ui.find({ key: 'keep:0:1' }))?.text).toBe('Keep in Parked (2026-12-27)')
+  // Nothing is removed until the person picks.
+  expect(files[BOARD]).toBe(MERGED)
+  await ui.press({ key: 'keep:0:1' })
+  expect(files[BOARD]).toContain('waiting on the API team')
+  expect(files[BOARD]).not.toContain('_(done 2026-12-28)_')
+  expect(await ui.find({ key: 'keep:0:0' })).toBeFalsy()
+  await ui.unmount()
+})
+
+test('different tasks, and notes with the same words, are not taken for duplicates', async ($, on) => {
+  const text = START.replace('## Pinned notes\n', '## Pinned notes\n- Write spec _(2026-10-01)_\n')
+    .replace('## Done\n', '## Done\n- [x] Write spec v2 _(done 2026-10-02)_\n')
+  engine(on, { [BOARD]: text })
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  const ui = await $.ui.mount(PANE)
+  expect(await ui.find({ key: 'keep:0:0' })).toBeFalsy()
+  await ui.unmount()
+})
+
+test('BOOKBOARD_TODAY fixes the date for new lines and ages; anything else is ignored', async ($, on) => {
+  const files: Record<string, string> = { [BOARD]: START }
+  engine(on, files, { env: { BOOKBOARD_TODAY: '2026-10-03' } })
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  await $.tool.call({ tool: 'mcp__bookboard__board', action: 'add', title: 'Probe' } as any)
+  expect(files[BOARD]).toContain('- [ ] Probe _(added 2026-10-03)_')
+  const ui = await $.ui.mount(PANE)
+  expect(await ui.find({ type: 'Text', text: 'added 2 d ago' })).toBeTruthy()
+  await ui.unmount()
 })

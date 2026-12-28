@@ -11,7 +11,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-2.1.310%2B-d97757.svg" alt="Claude Code 2.1.310 or newer">
-  <img src="https://img.shields.io/badge/tests-25%20passing-brightgreen.svg" alt="25 tests passing">
+  <img src="https://img.shields.io/badge/tests-30%20passing-brightgreen.svg" alt="30 tests passing">
   <img src="https://img.shields.io/badge/runs-100%25%20local-0f172a.svg" alt="Runs fully local">
 </p>
 
@@ -151,7 +151,14 @@ Plain words work too: *"park that"*, *"mark it done"*, *"what's still open?"*.
 git clone https://github.com/PandaOnDiet/bookboard
 cd bookboard
 claude --plugin-dir .          # run it from the folder
-claude plugin test .           # 25 tests against Claude Code's plugin engine
+claude plugin test .           # 30 tests against Claude Code's plugin engine
+```
+
+The demo sprint (sample project, all fictional) is a real git repo built by a script, replayed through the plugin:
+
+```
+node demo/build.mjs <empty folder>   # builds the repo and writes demo/days.ts
+node demo/replay.mjs                 # runs the plugin on each day, writes demo/replay.json
 ```
 
 Bugs are fixed test-first: each fix starts with a test that fails.
