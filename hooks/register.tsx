@@ -43,7 +43,9 @@ const same = (a: string, b: string) => clean(a).toLowerCase() === clean(b).toLow
 const rootOf = async ($: Engine, dir: string) => clean(dir || (await $.session.root()))
 const fileOf = async ($: Engine, dir: string) => (await rootOf($, dir)) + '/.board/board.md'
 const nameOf = (dir: string) => dir.split(/[\\/]/).filter(Boolean).pop() || 'This folder'
-const today = () => new Date().toISOString().slice(0, 10)
+// BOOKBOARD_TODAY=YYYY-MM-DD fixes the date, for tests and the replay demo; read at session start.
+let fixedDay = ''
+const today = () => fixedDay || new Date().toISOString().slice(0, 10)
 
 // INV-032 debug log.
 // Off unless BOOKBOARD_DEBUG names a file: then each event is appended there, the last 300 lines kept.
@@ -239,7 +241,7 @@ async function loadTrack($: Engine, isStart: boolean) {
   await $.store.set(key, Object.fromEntries(t.stories.map(s => [s.id, s.status]))).catch(() => {})
   // Track check: commits of the last 7 days that name no story of the sprint, and started stories with no commit for 3 days.
   try {
-    const { exitCode, stdout } = await $.process.run(['git', 'log', '--since=7.days', '--format=%ad%x1f%B%x1e', '--date=short'], { cwd: root, timeoutMs: 10000 })
+    const { exitCode, stdout } = await $.process.run(['git', 'log', '--no-merges', '--since=7.days', '--format=%ad%x1f%B%x1e', '--date=short'], { cwd: root, timeoutMs: 10000 })
     if (exitCode === 0) {
       const commits = stdout.split('\x1e').map(r => r.replace(/^\s+/, '').split('\x1f')).filter(r => r[0]).map(([date = '', body = '']) => ({ date, body }))
       t.commits = commits.length
@@ -267,6 +269,25 @@ function age(line: string) {
   if (!m) return ''
   const d = Math.round((Date.parse(today()) - Date.parse(m[2] ?? '')) / 864e5)
   return (m[1] ?? 'pinned') + ' ' + (d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' d ago')
+}
+
+// A task found more than once, as after a git union merge where two people moved it differently.
+// Each group lists its copies, the newest date first; a tie stays in board order.
+const stamp = (line: string) => line.match(/_\((?:\w+ )?(\d{4}-\d\d-\d\d)\)_\s*$/)?.[1] ?? ''
+const bare = (i: Item) => (i.sec === 'Parked' ? i.title.split(' — ')[0] ?? i.title : i.title).replace(/\s+/g, ' ').trim()
+const sameTask = (i: Item) => bare(i).toLowerCase()
+function dupes(items: Item[]) {
+  const groups = new Map<string, Item[]>()
+  for (const i of items) if (i.sec !== 'Pinned notes') groups.set(sameTask(i), [...(groups.get(sameTask(i)) ?? []), i])
+  return [...groups.values()].filter(g => g.length > 1).map(g => [...g].sort((a, b) => stamp(b.line).localeCompare(stamp(a.line))))
+}
+
+// Keeps one copy of a duplicated task and removes the others.
+async function keepOne($: Engine, group: Item[], keep: Item) {
+  let cur = await reload($)
+  if (!group.every(i => cur.split(/\r?\n/).includes(i.line))) { $.ui.toast('The board changed on disk; it is refreshed.'); return }
+  for (const i of group) if (i !== keep) cur = removeLine(cur, i.line)
+  await save($, cur)
 }
 
 // The same line with a new title; its box, section and date stay.
@@ -335,8 +356,11 @@ function summary(text: string, name: string, decs: Decision[] = [], t: Track = N
     return got.length ? `${s}: ` + got.slice(0, 12).map(i => clip(i.title, 100)).join('; ') + (got.length > 12 ? ` (+${got.length - 12} more)` : '') : `${s}: none`
   }
   const tl = trackLine(t)
+  const twice = dupes(parse(text))
   return [`Bookboard for ${name} (.board/board.md), as it stands now:`,
     line('In progress'), line('To do'), line('Parked'), line('Pinned notes'),
+    ...(twice.length ? ['In two places, likely after a git merge (ask the person which to keep; the panel has a Keep button per copy): '
+      + twice.map(g => clip(g[0] ? bare(g[0]) : '', 80) + ' (' + g.map(i => i.sec).join(', ') + ')').join('; ')] : []),
     ...(rules.length ? [`Rules pinned by id (read them in the project's decision records before acting on one): ${rules.join(', ')}`] : []),
     ...(decs.length ? ['Decisions (from git): ' + decs.slice(0, 5).map(d => clip(d.text, 100)).join('; ')] : []),
     ...(tl ? ['Track check (Optera and git): ' + tl] : []),
@@ -405,6 +429,8 @@ const pickKey = async ($: Engine) => 'project:' + clean(await $.session.root()).
 
 async function useProject($: Engine, dir: string) {
   await update($, project, () => dir)
+  // A pick ends the switch; a folder with no board shows the picker anyway.
+  await update($, switching, () => false)
   await $.store.set(await pickKey($), dir).catch(err => log($, 'store.set failed: ' + String(err)))
   await refreshAll($, false)
 }
@@ -444,6 +470,8 @@ export const register: Register = on => {
       },
     }).catch(err => log($, 'tool.register failed: ' + String(err)))
     // A chat opens on the board last picked in its folder, else its own; the rest starts clean.
+    const day = await $.env.get('BOOKBOARD_TODAY').catch(() => undefined)
+    fixedDay = typeof day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day) ? day : ''
     const picked = await $.store.get(await pickKey($)).catch(() => undefined)
     await update($, project, () => typeof picked === 'string' ? picked : '')
     await update($, folders, () => [])
@@ -753,6 +781,22 @@ export const register: Register = on => {
     const t = await read($, track)
     const decs = await read($, decisions)
     // INV-036 track card: the sprint from Optera and the counts from git.
+    // A task in two places after a merge: one Keep button per copy, the newest first.
+    const twice = dupes(items)
+    const twiceCard = twice.length ? (
+      <Box key="sec:twice" flexDirection="column" borderStyle="round" paddingX={1} gap={1}>
+        <Text weight="semibold">{'⚠ In two places after a merge'}</Text>
+        {twice.map((g, n) => (
+          <Box key={'twice:' + n} flexDirection="column">
+            <Markdown text={clip(g[0] ? bare(g[0]) : '', 200)} />
+            <Box flexDirection="row" gap={1}>
+              {g.map((i, k) => <Button key={'keep:' + n + ':' + k} plain dimColor={k > 0} label={`Keep in ${i.sec}` + (stamp(i.line) ? ` (${stamp(i.line)})` : '')}
+                onPress={press($, 'keep ' + i.sec, () => keepOne($, g, i))} />)}
+            </Box>
+          </Box>
+        ))}
+      </Box>
+    ) : null
     const trackCard = t.sprint ? (
       <Box key="sec:track" flexDirection="column" borderStyle="round" borderDimColor paddingX={1}>
         <Text weight="semibold">Track check <Text dimColor>{t.sprint.id} · {t.sprint.name}</Text></Text>
@@ -794,6 +838,7 @@ export const register: Register = on => {
               {decisionCard}
             </Box>
           : <Box key="todo" flexDirection="column" gap={1}>
+              {twiceCard}
               {trackCard}
               {Input && <Input key="newtask" value={typed.newtask ?? ''} placeholder="Add a task…" submitLabel="add" onInput={keep('newtask')}
                 onSubmit={v => press($, 'add task', async () => add($, 'To do', await take($, 'newtask', v)))()} />}

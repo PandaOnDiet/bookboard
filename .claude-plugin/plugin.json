@@ -1,7 +1,7 @@
 {
   "name": "bookboard",
   "displayName": "Bookboard",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Pinned notes and a task board per project in .board/board.md, decisions read from git, an Optera sprint track check with reminders, a live panel, a board tool Claude uses, and the board sent with every prompt.",
   "author": {
     "name": "PandaOnDiet"
