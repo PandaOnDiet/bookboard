@@ -17,9 +17,18 @@ const drafts = atom({ plugin: 'bookboard', key: 'drafts' } as const, {} as Recor
 // Items whose long text is shown whole ("more" pressed), by section and place.
 const expanded = atom({ plugin: 'bookboard', key: 'expanded' } as const, [] as string[], { shape: 'expanded-1' })
 // Which half of the panel is shown: the tasks or the pinned notes.
-const tab = atom({ plugin: 'bookboard', key: 'tab' } as const, 'todo' as 'todo' | 'notes' | 'map', { shape: 'tab-1' })
-// The project map (.board/map.md): one line per part of the project.
-const mapText = atom({ plugin: 'bookboard', key: 'map' } as const, '', { shape: 'map-1' })
+const tab = atom({ plugin: 'bookboard', key: 'tab' } as const, 'todo' as 'todo' | 'notes', { shape: 'tab-2' })
+// Decisions read from git: each "Decision: …" line in a commit message, newest first.
+type Decision = { hash: string; who: string; date: string; text: string }
+const decisions = atom({ plugin: 'bookboard', key: 'decisions' } as const, [] as Decision[], { shape: 'decisions-1' })
+// The current sprint read from Optera at session start, and what the track check found.
+type Story = { id: string; title: string; status: string }
+type Track = {
+  sprint: { id: string; name: string; end: string; status: string } | null
+  stories: Story[]; news: string[]; offPlan: number; commits: number; stalled: string[]; due: string; error: string
+}
+const NO_TRACK: Track = { sprint: null, stories: [], news: [], offPlan: 0, commits: 0, stalled: [], due: '', error: '' }
+const track = atom({ plugin: 'bookboard', key: 'track' } as const, NO_TRACK, { shape: 'track-1' })
 const replies = atom({ plugin: 'bookboard', key: 'replies' } as const, [] as string[], { shape: 'replies-1' })
 // The folder picker is folded away until "⇄ Switch" is pressed.
 const switching = atom({ plugin: 'bookboard', key: 'switching' } as const, false, { shape: 'switching-1' })
@@ -154,57 +163,7 @@ async function reload($: Engine) {
   try { text = await $.fs.read(file) } catch { text = '' }
   await log($, 'reload ' + file + ' (' + text.length + ' chars)')
   await update($, board, () => text)
-  await reloadMap($)
   return text
-}
-
-// The map lives in its own file, so rewriting it (by hand, by Claude, later from the code)
-// never touches the tasks in board.md.
-const mapFileOf = async ($: Engine) => (await fileOf($, await read($, project))).replace(/board\.md$/, 'map.md')
-async function reloadMap($: Engine) {
-  let text = ''
-  try { text = await $.fs.read(await mapFileOf($)) } catch { text = '' }
-  await update($, mapText, () => text)
-  return text
-}
-
-// A part: "- **Name** `path/` — what it does → what it talks to"; path, does and talks are optional.
-type Part = { line: string; name: string; path: string; does: string; talks: string }
-function parseMap(text: string): Part[] {
-  return text.split(/\r?\n/).flatMap(line => {
-    const m = line.match(/^- \*\*(.+?)\*\*(?: `([^`]*)`)?(?: — (.*?))?(?: → (.*?))?\s*$/)
-    return m ? [{ line, name: m[1] ?? '', path: m[2] ?? '', does: m[3] ?? '', talks: m[4] ?? '' }] : []
-  })
-}
-const partLine = (p: Omit<Part, 'line'>) => '- **' + p.name + '**' + (p.path ? ' `' + p.path + '`' : '')
-  + (p.does ? ' — ' + p.does : '') + (p.talks ? ' → ' + p.talks : '')
-const tidy = (v: string) => v.replace(/\s+/g, ' ').replace(/ (—|→) /g, ', ').trim().slice(0, 300)
-
-// Replace, remove (next = null) or add (old = undefined) one part; the rest of the file stays as written.
-async function writePart($: Engine, old: Part | undefined, next: string | null) {
-  const cur = await reloadMap($)
-  const lines = (cur || '# Map').replace(/\s+$/, '').split(/\r?\n/)
-  if (old) {
-    const i = lines.indexOf(old.line)
-    if (i < 0) { $.ui.toast('That part changed on disk; the map is refreshed.'); return }
-    if (next === null) lines.splice(i, 1)
-    else lines[i] = next
-  } else if (next) {
-    if (lines.length === 1) lines.push('')
-    lines.push(next)
-  }
-  const text = lines.join('\n') + '\n'
-  await $.fs.write(await mapFileOf($), text)
-  await log($, 'save map (' + text.length + ' chars)')
-  await update($, mapText, () => text)
-}
-
-async function addPart($: Engine, value: string) {
-  const [name = '', ...rest] = value.split(/\s+—\s+|\s+-\s+/)
-  const n = tidy(name).replace(/\*/g, '')
-  if (!n) { $.ui.toast('Type a part name first.'); return }
-  if (parseMap(await reloadMap($)).some(p => p.name.toLowerCase() === n.toLowerCase())) { $.ui.toast(n + ' is already on the map.'); return }
-  await writePart($, undefined, partLine({ name: n, path: '', does: tidy(rest.join(', ')), talks: '' }))
 }
 
 async function save($: Engine, text: string) {
@@ -212,6 +171,94 @@ async function save($: Engine, text: string) {
   await $.fs.write(file, text)
   await log($, 'save ' + file + ' (' + text.length + ' chars)')
   await update($, board, () => text)
+  // Each line is one item, so git's union merge keeps both sides when two people change the board.
+  const attrs = file.replace(/board\.md$/, '.gitattributes')
+  if (!(await $.fs.exists(attrs).catch(() => true))) await $.fs.write(attrs, 'board.md merge=union\n').catch(() => {})
+}
+
+// INV-033 decisions from git.
+// A decision is a "Decision: what — why" line in a commit message; git keeps it, the board only reads it.
+async function loadDecisions($: Engine) {
+  const cwd = await rootOf($, await read($, project))
+  const found: Decision[] = []
+  try {
+    const { exitCode, stdout } = await $.process.run(['git', 'log', '-n', '300', '--format=%h%x1f%an%x1f%ad%x1f%B%x1e', '--date=short'], { cwd, timeoutMs: 10000 })
+    if (exitCode === 0) for (const rec of stdout.split('\x1e')) {
+      const [hash = '', who = '', date = '', body = ''] = rec.replace(/^\s+/, '').split('\x1f')
+      for (const m of body.matchAll(/^Decision:\s*(.+?)\s*$/gm)) found.push({ hash, who, date, text: clip(m[1] ?? '', 200) })
+    }
+  } catch (err) { await log($, 'git log failed: ' + String(err)) }
+  await update($, decisions, () => found.slice(0, 30))
+  return found
+}
+
+// INV-034 Optera sprint, reminders and track check.
+// The plan lives in Optera; the board reads the current sprint once a session (and on Refresh).
+const OPTERA = 'optera'
+// Optera answers a summary line, then JSON.
+const json = (r: { content?: { type: string; text?: string }[] }) => {
+  const text = (r.content ?? []).map(c => c.text ?? '').join('\n')
+  return JSON.parse(text.slice(text.indexOf('{')))
+}
+const days = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5)
+// A commit names a story by its id ("Story 36.1", "OPT-110") or by the id's last part ("36.1").
+const names = (msg: string, s: Story) => {
+  const m = msg.toLowerCase(), id = s.id.toLowerCase(), last = id.split(/\s+/).pop() ?? ''
+  return m.includes(id) || (last !== id && /\d/.test(last) && last.length >= 3 && new RegExp('(^|[^\\w.])' + last.replace(/\./g, '\\.') + '(?![\\w.])').test(m))
+}
+
+async function loadTrack($: Engine, isStart: boolean) {
+  const root = await rootOf($, await read($, project))
+  let t: Track = { ...NO_TRACK, stories: [], news: [], stalled: [] }
+  try {
+    const list = await $.mcp.call(OPTERA, 'sprint_status', { workspace: root })
+    if (list.isError) throw new Error((list.content ?? []).map(c => ('text' in c ? c.text : '')).join(' ').slice(0, 120) || 'not linked')
+    const id = json(list).current_sprint_id
+    if (!id) throw new Error('no current sprint')
+    const sp = json(await $.mcp.call(OPTERA, 'sprint_status', { workspace: root, sprint_id: id }))
+    const stories: Story[] = (sp.stories ?? []).map((s: { story_id: string; title: string; status: string }) => ({ id: s.story_id, title: s.title, status: s.status }))
+    t = { ...t, sprint: { id: sp.sprint_id, name: sp.name ?? '', end: sp.end_date ?? '', status: sp.status ?? '' }, stories }
+  } catch (err) {
+    await log($, 'optera: ' + String(err))
+    await update($, track, () => ({ ...NO_TRACK, error: String(err).replace(/^Error: /, '') }))
+    return
+  }
+  const open = t.stories.filter(s => !/^done$/i.test(s.status))
+  // Reminder: an open sprint past its end date, or ending within 2 days.
+  if (t.sprint && t.sprint.end && t.sprint.status !== 'done' && open.length) {
+    const left = days(t.sprint.end, today())
+    t.due = left < 0 ? `${t.sprint.id} ended ${-left} d ago with ${open.length} open` : left <= 2 ? `${t.sprint.id} ends ${left === 0 ? 'today' : 'in ' + left + ' d'} with ${open.length} open` : ''
+  }
+  // What changed in Optera since this folder last looked.
+  const key = 'seen:' + root.toLowerCase()
+  const seen = await $.store.get(key).catch(() => undefined) as Record<string, string> | undefined
+  if (seen) for (const s of t.stories) {
+    if (!(s.id in seen)) t.news.push(`${s.id} added to ${t.sprint?.id}`)
+    else if (seen[s.id] !== s.status) t.news.push(`${s.id} is now ${s.status}`)
+  }
+  await $.store.set(key, Object.fromEntries(t.stories.map(s => [s.id, s.status]))).catch(() => {})
+  // Track check: commits of the last 7 days that name no story of the sprint, and started stories with no commit for 3 days.
+  try {
+    const { exitCode, stdout } = await $.process.run(['git', 'log', '--since=7.days', '--format=%ad%x1f%B%x1e', '--date=short'], { cwd: root, timeoutMs: 10000 })
+    if (exitCode === 0) {
+      const commits = stdout.split('\x1e').map(r => r.replace(/^\s+/, '').split('\x1f')).filter(r => r[0]).map(([date = '', body = '']) => ({ date, body }))
+      t.commits = commits.length
+      t.offPlan = commits.filter(c => !t.stories.some(s => names(c.body, s))).length
+      t.stalled = t.stories.filter(s => /in progress/i.test(s.status) && !commits.some(c => days(today(), c.date) <= 3 && names(c.body, s))).map(s => s.id)
+    }
+  } catch (err) { await log($, 'git log failed: ' + String(err)) }
+  await update($, track, () => t)
+  if (isStart && (t.due || t.news.length)) $.ui.toast('Bookboard: ' + [t.due, ...t.news.slice(0, 2)].filter(Boolean).join(' · '))
+}
+
+// The track check in one line for Claude and the panel.
+function trackLine(t: Track) {
+  if (!t.sprint) return ''
+  const open = t.stories.filter(s => !/^done$/i.test(s.status)).length
+  return [`${t.sprint.id} ${t.sprint.name}: ${t.stories.length - open} of ${t.stories.length} stories done`,
+    t.due, t.commits ? `${t.offPlan} of ${t.commits} commits this week name no story of this sprint` : '',
+    t.stalled.length ? 'stalled (no commit for 3 d): ' + t.stalled.join(', ') : '',
+    t.news.length ? 'new in Optera: ' + t.news.slice(0, 4).join('; ') : ''].filter(Boolean).join(' · ')
 }
 
 // "started 3 d ago" from the date the board skill writes at the end of a line.
@@ -262,6 +309,10 @@ function flatten(md: string) {
     .map(l => /^#{1,6}\s/.test(l) ? l.replace(/^#{1,6}\s+/, '').replace(/[:.]?$/, ':') : l.replace(/^([-*+>]|\d+[.)])\s+/, ''))
   return clip(parts.join(' ').replace(/\s+/g, ' ').trim(), 500)
 }
+// INV-035 one-line notes.
+// A note is one line of at most NOTE_MAX characters; a reply becomes its first sentence, not the whole reply.
+const NOTE_MAX = 120
+const brief = (md: string, n: number) => clip(flatten(md).split(/(?<=[.!?])\s+/)[0] ?? '', n)
 
 // The item a few words name: the one holding them as typed, else the one holding every word.
 function findItem(items: Item[], match: string) {
@@ -274,18 +325,22 @@ function findItem(items: Item[], match: string) {
 
 // INV-028 board summary on every prompt (see prompt.submit).
 // The board in a few lines, for Claude: what is open, what is parked, the standing notes.
-function summary(text: string, name: string, map = '') {
-  const items = parse(text)
-  const parts = parseMap(map).length
-  const mapLine = parts ? [`Project map: ${parts} part${parts > 1 ? 's' : ''} in .board/map.md (read and change it with the ${TOOL} tool: map, unmap).`] : []
+function summary(text: string, name: string, decs: Decision[] = [], t: Track = NO_TRACK) {
+  // A note that names a rule, such as "(R5)", is sent as its id alone: the rule's words live in the spec.
+  const rule = /\((R\d+)\)/
+  const items = parse(text).filter(i => !(i.sec === 'Pinned notes' && rule.test(i.title)))
+  const rules = [...new Set(parse(text).filter(i => i.sec === 'Pinned notes').map(i => i.title.match(rule)?.[1]).filter(Boolean))]
   const line = (s: Section) => {
     const got = items.filter(i => i.sec === s)
     return got.length ? `${s}: ` + got.slice(0, 12).map(i => clip(i.title, 100)).join('; ') + (got.length > 12 ? ` (+${got.length - 12} more)` : '') : `${s}: none`
   }
+  const tl = trackLine(t)
   return [`Bookboard for ${name} (.board/board.md), as it stands now:`,
     line('In progress'), line('To do'), line('Parked'), line('Pinned notes'),
-    ...mapLine,
-    `Pinned notes are standing instructions. Change the board only with the ${TOOL} tool (list, add, note, move, unpin): start a task when you begin it, mark it Done only when it is really finished. Keep titles short and concrete; put the key words in **bold**.`].join('\n')
+    ...(rules.length ? [`Rules pinned by id (read them in the project's decision records before acting on one): ${rules.join(', ')}`] : []),
+    ...(decs.length ? ['Decisions (from git): ' + decs.slice(0, 5).map(d => clip(d.text, 100)).join('; ')] : []),
+    ...(tl ? ['Track check (Optera and git): ' + tl] : []),
+    `Pinned notes are standing instructions. Change the board only with the ${TOOL} tool (list, add, note, move, unpin): start a task when you begin it, mark it Done only when it is really finished. Keep titles short and concrete; put the key words in **bold**. A note is one line of at most ${NOTE_MAX} characters. Write each decision in its commit message as a line "Decision: <what> — <why>". When a task is an Optera story, start its title with the story id.`].join('\n')
 }
 
 // Re-read before every change so an edit Claude or the person made meanwhile is kept.
@@ -306,40 +361,29 @@ async function take($: Engine, key: string, value: string) {
   return text
 }
 
+// Adds an item; answers why not when it cannot (an empty title, a note over NOTE_MAX characters).
 async function add($: Engine, to: Section, value: string) {
   const title = value.replace(/\s+/g, ' ').trim().slice(0, 1000)
-  if (!title) { $.ui.toast('Type something first.'); return }
+  if (!title) { $.ui.toast('Type something first.'); return 'Give a title.' }
+  if (to === 'Pinned notes' && title.length > NOTE_MAX) {
+    $.ui.toast(`A note is one line of at most ${NOTE_MAX} characters (this one is ${title.length}).`)
+    return `Too long: ${title.length} characters. A note is one line of at most ${NOTE_MAX} characters; shorten it and add it again.`
+  }
   await save($, addLine(await reload($), to, lineFor(to, title)))
+  return ''
 }
 
-type BoardCall = { action?: string; title?: string; match?: string; to?: string; reason?: string; part?: string; path?: string; does?: string; talks?: string }
+type BoardCall = { action?: string; title?: string; match?: string; to?: string; reason?: string }
 // What Claude's board tool does; every answer is a sentence it can act on.
 // INV-027 Claude's board tool.
 async function serve($: Engine, a: BoardCall) {
   const name = nameOf(await rootOf($, await read($, project)))
   const text = await reload($)
-  if (a.action === 'map' || a.action === 'unmap') {
-    const parts = parseMap(await read($, mapText))
-    const p = (a.part ?? '').replace(/\*/g, '').trim()
-    const old = parts.find(x => x.name.toLowerCase() === p.toLowerCase())
-    const names = parts.map(x => x.name).join(', ') || 'none yet'
-    if (!p) return a.action === 'map' && parts.length ? `Project map of ${name} (.board/map.md):\n` + parts.map(x => x.line).join('\n')
-      : a.action === 'map' ? `No map in ${name} yet. Add a part: action map with part, and path, does, talks if known.` : 'Name the part.'
-    if (a.action === 'unmap') {
-      if (!old) return `No part named "${p}". Parts: ${names}.`
-      await writePart($, old, null)
-      return `Removed from the map: ${old.name}`
-    }
-    const next = { name: old?.name ?? tidy(p), path: a.path !== undefined ? a.path.replace(/`/g, '').trim() : old?.path ?? '',
-      does: a.does !== undefined ? tidy(a.does) : old?.does ?? '', talks: a.talks !== undefined ? tidy(a.talks) : old?.talks ?? '' }
-    await writePart($, old, partLine(next))
-    return (old ? 'Updated on the map: ' : 'Added to the map: ') + partLine(next).slice(2)
-  }
-  if (a.action === 'list' || !a.action) return text ? summary(text, name, await read($, mapText)) : `No board in ${name} yet. Add a task to create it.`
+  if (a.action === 'list' || !a.action) return text ? summary(text, name, await read($, decisions), await read($, track)) : `No board in ${name} yet. Add a task to create it.`
   if (a.action === 'add' || a.action === 'note') {
     if (!a.title?.trim()) return 'Give a title.'
-    await add($, a.action === 'add' ? 'To do' : 'Pinned notes', a.title)
-    return `Added to ${a.action === 'add' ? 'To do' : 'Pinned notes'}: ${a.title.trim()}`
+    const why = await add($, a.action === 'add' ? 'To do' : 'Pinned notes', a.title)
+    return why || `Added to ${a.action === 'add' ? 'To do' : 'Pinned notes'}: ${a.title.trim()}`
   }
   if (a.action === 'move' || a.action === 'unpin') {
     const to = a.action === 'unpin' ? null : SECTIONS.find(s => s.toLowerCase() === (a.to ?? '').toLowerCase())
@@ -353,7 +397,7 @@ async function serve($: Engine, a: BoardCall) {
     await move($, { ...item, title }, to)
     return to ? `Moved to ${to}: ${clip(item.title, 100)}` : `Unpinned: ${clip(item.title, 100)}`
   }
-  return 'Unknown action. Use list, add, note, move, unpin, map or unmap.'
+  return 'Unknown action. Use list, add, note, move or unpin.'
 }
 
 // The board picked for a chat folder, kept in $.store so the next chat there opens on it.
@@ -362,7 +406,15 @@ const pickKey = async ($: Engine) => 'project:' + clean(await $.session.root()).
 async function useProject($: Engine, dir: string) {
   await update($, project, () => dir)
   await $.store.set(await pickKey($), dir).catch(err => log($, 'store.set failed: ' + String(err)))
-  await reload($)
+  await refreshAll($, false)
+}
+
+// The board, its decisions from git and the sprint from Optera, read again.
+async function refreshAll($: Engine, isStart: boolean) {
+  const text = await reload($)
+  await loadDecisions($)
+  await loadTrack($, isStart)
+  return text
 }
 
 export const register: Register = on => {
@@ -376,20 +428,17 @@ export const register: Register = on => {
       description: "The project's task board and pinned notes (.board/board.md), the one the person sees in the Bookboard panel. "
         + 'Use it to read the board (list) and to change it: add a task, pin a note, move a task (To do, In progress, Parked, Done), unpin a note. '
         + 'Name an item with a few of its words (match). Start a task when you begin it; mark it Done only when the work is really finished. '
-        + 'The project map (.board/map.md) lists the parts of the project: map with no part lists it; map with part adds or updates that part '
-        + '(path, does, talks: only the fields given change); unmap removes a part. Add or update a part when you learn what a folder does.',
+        + `A note is one line of at most ${NOTE_MAX} characters. When a task is an Optera story, start its title with the story id. `
+        + 'Decisions are not kept on the board: write each one in its commit message as a line "Decision: <what> — <why>", and list shows them back from git, '
+        + 'with the track check of the current Optera sprint.',
       inputSchema: {
         type: 'object',
         properties: {
-          action: { type: 'string', enum: ['list', 'add', 'note', 'move', 'unpin', 'map', 'unmap'] },
-          title: { type: 'string', description: 'For add and note: short and concrete, key words in **bold**.' },
+          action: { type: 'string', enum: ['list', 'add', 'note', 'move', 'unpin'] },
+          title: { type: 'string', description: `For add and note: short and concrete, key words in **bold**; a note at most ${NOTE_MAX} characters.` },
           match: { type: 'string', description: 'For move and unpin: a few words of the item.' },
           to: { type: 'string', enum: SECTIONS.filter(s => s !== 'Pinned notes'), description: 'For move.' },
           reason: { type: 'string', description: 'For a move to Parked: why.' },
-          part: { type: 'string', description: 'For map and unmap: the part name, e.g. Payments.' },
-          path: { type: 'string', description: 'For map: its folder, e.g. api/payments/.' },
-          does: { type: 'string', description: 'For map: what it does, in one short sentence.' },
-          talks: { type: 'string', description: 'For map: the parts it calls, comma separated.' },
         },
         required: ['action'],
       },
@@ -406,6 +455,8 @@ export const register: Register = on => {
     await log($, 'session.start root=' + (await $.session.root()) + ' cwd=' + (await $.session.cwd()))
     await reload($)
     await openPane($, 'start')
+    await loadDecisions($)
+    await loadTrack($, true)
     const found = await findFolders($)
     await log($, 'workspace folders: ' + JSON.stringify(found))
     await update($, folders, () => found)
@@ -432,6 +483,8 @@ export const register: Register = on => {
   on('turn.complete', async ($, e, next) => {
     const ran = await next(e)
     await reload($)
+    // A turn may have committed a decision.
+    await loadDecisions($)
     const text = (ran.text ?? '').trim()
     if (text) {
       await update($, replies, list => [...list, text].slice(-50))
@@ -452,7 +505,7 @@ export const register: Register = on => {
     const { Box, Button } = $.ui.resolve(e)
     const isOpen = (await $.ui.panes()).some(p => p.id === PANE)
     const prefill = (key: string) => press($, 'reply ' + key, async () => {
-      await update($, drafts, d => ({ ...d, [key]: flatten(list[at] ?? '') }))
+      await update($, drafts, d => ({ ...d, [key]: brief(list[at] ?? '', key === 'newnote' ? NOTE_MAX : 200) }))
       await update($, tab, () => key === 'newnote' ? 'notes' : 'todo')
       await reload($)
       await openPane($, 'reply')
@@ -501,11 +554,10 @@ export const register: Register = on => {
   // Every prompt carries the board as it stands, so Claude works from the real status.
   on('prompt.submit', async ($, e, next) => {
     const text = await reload($)
-    const map = await read($, mapText)
-    if (!text && !map) return next(e)
+    const t = await read($, track)
+    if (!text && !t.sprint) return next(e)
     const name = nameOf(await rootOf($, await read($, project)))
-    const n = parseMap(map).length
-    const ctx = text ? summary(text, name, map) : `Project map: ${n} part${n === 1 ? '' : 's'} in .board/map.md (read and change it with the ${TOOL} tool: map, unmap).`
+    const ctx = text ? summary(text, name, await read($, decisions), t) : 'Track check (Optera and git): ' + trackLine(t)
     return next({ ...e, context: [...(e.context ?? []), ctx] })
   })
 
@@ -519,12 +571,12 @@ export const register: Register = on => {
   // Keep the pane fresh when Claude edits a board file.
   on('tool.call', { tool: 'Edit' }, async ($, e, next) => {
     const ran = await next(e)
-    if (/\.board[\\/](board|map)\.md$/.test(e.file_path)) await reload($)
+    if (/\.board[\\/]board\.md$/.test(e.file_path)) await reload($)
     return ran
   })
   on('tool.call', { tool: 'Write' }, async ($, e, next) => {
     const ran = await next(e)
-    if (/\.board[\\/](board|map)\.md$/.test(e.file_path)) await reload($)
+    if (/\.board[\\/]board\.md$/.test(e.file_path)) await reload($)
     return ran
   })
 
@@ -573,7 +625,7 @@ export const register: Register = on => {
             ? <Button key="switch" plain dimColor label={isSwitching ? '⇄ Done switching' : '⇄ Switch'}
                 onPress={press($, 'switch', () => update($, switching, s => !s))} />
             : null}
-          <Button key="refresh" plain dimColor label="↻ Refresh" onPress={press($, 'refresh', () => reload($))} />
+          <Button key="refresh" plain dimColor label="↻ Refresh" onPress={press($, 'refresh', () => refreshAll($, false))} />
           <Button key="hide" plain dimColor label="Close" onPress={press($, 'close', () => $.ui.close({ id: PANE }))} />
         </Box>
       </Box>
@@ -694,70 +746,55 @@ export const register: Register = on => {
     const done = of('Done')
     const shown = await read($, tab)
     // INV-008 tabs. INV-009 add task, INV-012 Parked, INV-013 Done and Archive all, INV-014 pin a note, INV-015 notes card (below).
-    const parts = parseMap(await read($, mapText))
-    // A part's open tasks: To do and In progress items that name it.
-    const openTasks = [...of('In progress'), ...of('To do')]
-    const partRow = (p: Part, i: number) => {
-      const id = 'map:' + i
-      const hits = openTasks.filter(t => t.title.toLowerCase().includes(p.name.toLowerCase()))
-      const isWhole = open.includes(id)
-      const isMenu = menuOf === id || menuOf === 'del:' + id
-      return (
-        <Box key={'row:' + id} flexDirection="column">
-          <Markdown key={'md:' + id} text={'**' + p.name + '**' + (p.path ? ' `' + p.path + '`' : '')} />
-          {p.does ? <Text key={'does:' + id} dimColor>{p.does}</Text> : null}
-          {p.talks ? <Text key={'talks:' + id} dimColor>{'→ ' + p.talks}</Text> : null}
-          <Box flexDirection="row" gap={1} flexWrap="wrap">
-            {hits.length
-              ? <Button key={'tasks:' + id} plain label={isWhole ? 'hide tasks' : hits.length + ' open task' + (hits.length > 1 ? 's' : '')}
-                  onPress={press($, 'part tasks', () => update($, expanded, l => isWhole ? l.filter(x => x !== id) : [...l, id]))} />
-              : null}
-            <Button key={'menu:' + id} plain dimColor label={isMenu ? '⋯ less' : '⋯'}
-              onPress={press($, 'menu', () => update($, menu, m => m === id || m === 'del:' + id ? '' : id))} />
-          </Box>
-          {isWhole ? hits.map((t, j) => <Markdown key={'task:' + id + ':' + j} text={'• ' + clip(t.title, 140)} dimColor />) : null}
-          {isMenu
-            ? menuOf === 'del:' + id
-              ? <Button key={'remove:' + id} label="Remove for good?" onPress={press($, 'remove ' + p.name, async () => {
-                  await update($, menu, () => '')
-                  await writePart($, p, null)
-                })} />
-              : <Button key={'remove:' + id} plain dimColor label="Remove" onPress={press($, 'remove?', () => update($, menu, () => 'del:' + id))} />
-            : null}
-        </Box>
-      )
-    }
-    const tabButton = (id: 'todo' | 'notes' | 'map', label: string) => (
+    const tabButton = (id: 'todo' | 'notes', label: string) => (
       <Button key={'tab:' + id} variant={shown === id ? 'primary' : 'secondary'} dimColor={shown !== id} label={label}
         onPress={press($, 'tab ' + id, () => update($, tab, () => id))} />
+    )
+    const t = await read($, track)
+    const decs = await read($, decisions)
+    // INV-036 track card: the sprint from Optera and the counts from git.
+    const trackCard = t.sprint ? (
+      <Box key="sec:track" flexDirection="column" borderStyle="round" borderDimColor paddingX={1}>
+        <Text weight="semibold">Track check <Text dimColor>{t.sprint.id} · {t.sprint.name}</Text></Text>
+        <Text key="track:done" dimColor>{`${t.stories.filter(s => /^done$/i.test(s.status)).length} of ${t.stories.length} stories done`}</Text>
+        {t.commits ? <Text key="track:off" dimColor>{`${t.offPlan} of ${t.commits} commits this week name no story of this sprint`}</Text> : null}
+        {t.stalled.length ? <Text key="track:stalled">{'Stalled, no commit for 3 d: ' + t.stalled.join(', ')}</Text> : null}
+        {t.news.map((n, i) => <Text key={'track:new:' + i}>{'New: ' + n}</Text>)}
+      </Box>
+    ) : null
+    // INV-037 decisions card: the Decision: lines of the git history.
+    const decisionCard = (
+      <Box key="sec:decisions" flexDirection="column" borderStyle="round" borderDimColor paddingX={1} gap={1}>
+        <Text weight="semibold">Decisions <Text dimColor>from git · {decs.length}</Text></Text>
+        {decs.length
+          ? decs.slice(0, 8).map((d, i) => <Markdown key={'dec:' + i} text={d.text + '  \n_' + [d.who, d.date, d.hash].join(' · ') + '_'} />)
+          : <Text dimColor>None yet. Claude writes each decision in its commit message as a "Decision:" line.</Text>}
+      </Box>
     )
 
     return (
       <Box flexDirection="column" gap={1}>
         {header}
         {isSwitching ? picker : null}
+        {t.due ? <Markdown key="due" text={'**⏰ ' + t.due + '**'} /> : null}
         <Text key="progress" dimColor>{progress}</Text>
         <Box flexDirection="row" gap={1}>
           {tabButton('todo', '☑ Tasks ' + (of('To do').length + of('In progress').length))}
           {tabButton('notes', '📌 Notes ' + of('Pinned notes').length)}
-          {tabButton('map', '🗺 Map ' + parts.length)}
         </Box>
-        {shown === 'map'
-          ? <Box key="map" flexDirection="column" gap={1}>
-              {Input && <Input key="newpart" value={typed.newpart ?? ''} placeholder="Add a part: Name — what it does" submitLabel="add" onInput={keep('newpart')}
-                onSubmit={v => press($, 'add part', async () => addPart($, await take($, 'newpart', v)))()} />}
-              <Box key="sec:map" flexDirection="column" borderStyle="round" borderDimColor paddingX={1} gap={1}>
-                <Text weight="semibold">Parts <Text dimColor>{parts.length}</Text></Text>
-                {parts.length ? parts.map(partRow) : <Text dimColor>Nothing here. Claude adds parts as it learns the project.</Text>}
-              </Box>
-            </Box>
-          : shown === 'notes'
+        {shown === 'notes'
           ? <Box key="notes" flexDirection="column" gap={1}>
-              {Input && <Input key="newnote" value={typed.newnote ?? ''} placeholder="Pin a note…" submitLabel="pin" onInput={keep('newnote')}
-                onSubmit={v => press($, 'add note', async () => add($, 'Pinned notes', await take($, 'newnote', v)))()} />}
+              {Input && <Input key="newnote" value={typed.newnote ?? ''} placeholder={`Pin a note (one line, at most ${NOTE_MAX} characters)…`} submitLabel="pin" onInput={keep('newnote')}
+                onSubmit={v => press($, 'add note', async () => {
+                  const note = await take($, 'newnote', v)
+                  // A note that is too long stays in the field to shorten.
+                  if (await add($, 'Pinned notes', note)) await update($, drafts, d => ({ ...d, newnote: note }))
+                })()} />}
               {card('Pinned notes', of('Pinned notes'))}
+              {decisionCard}
             </Box>
           : <Box key="todo" flexDirection="column" gap={1}>
+              {trackCard}
               {Input && <Input key="newtask" value={typed.newtask ?? ''} placeholder="Add a task…" submitLabel="add" onInput={keep('newtask')}
                 onSubmit={v => press($, 'add task', async () => add($, 'To do', await take($, 'newtask', v)))()} />}
               {card('In progress', of('In progress'))}

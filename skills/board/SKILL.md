@@ -49,17 +49,8 @@ Titles: short and concrete, one line, the key words in **bold** (for example `Fi
 - **Listing**: show the board compactly, open sections first, Done last (last 5 only unless asked).
 - Use today's date in `YYYY-MM-DD`. Keep each change small; never rewrite sections you did not touch.
 
-## Project map
+## Notes, decisions and Optera
 
-`.board/map.md` lists the parts of the project, one line each, so a new owner or a new chat sees what is what. It is a separate file from the board.
-
-```
-# Map
-
-- **Payments** `api/payments/` — Takes payment through the provider's hosted page. → Payment provider, Postgres
-```
-
-- Use the board tool: `map` with no `part` lists the map; `map` with `part` adds or updates that part (`path`, `does`, `talks`; only the fields given change); `unmap` removes a part.
-- Add or update a part when you learn what a folder does or what it talks to. Keep `does` to one short sentence.
-- Name parts the way tasks name them (for example **Payments**): the panel shows each part's open tasks by that name.
-- Do not map every folder. Map the parts a new developer must know.
+- **A note is one line of at most 120 characters.** Pin the rule, not the conversation. For a rule kept in the project's decision records, pin it with its id, for example `No card data stored (R12)`; the board sends Claude the id alone.
+- **Decisions live in git, not on the board.** Write each decision in its commit message as a line `Decision: <what> — <why>`. The board reads these lines back and shows them in the Notes tab and in every prompt.
+- **Optera holds the plan.** When a task is an Optera story, start its title with the story id (for example `Story 36.1 One project complete`), and name the story id in the commits that work on it, so the track check can count them.

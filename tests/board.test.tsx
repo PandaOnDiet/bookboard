@@ -11,8 +11,10 @@ const PANE = {
 const BOARD = 'D:/Proj/.board/board.md'
 const START = '# Board\n\n## Pinned notes\n\n## To do\n- [ ] Write spec _(added 2026-10-01)_\n\n## In progress\n\n## Parked\n\n## Done\n'
 
+// What git and Optera answer in a test; by default the folder is no git repository and not linked to Optera.
+type Ext = { git?: (argv: readonly string[]) => string; optera?: (tool: string, args: any) => unknown }
 // An in-memory disk with a VS Code workspace that lists D:/Proj and ../Other.
-function engine(on: any, files: Record<string, string>) {
+function engine(on: any, files: Record<string, string>, ext: Ext = {}) {
   const pane = { isOpen: false }
   files['C:/AppData/Code/User/workspaceStorage/abc/workspace.json'] = JSON.stringify({ workspace: 'file:///D%3A/Work/Combined.code-workspace' })
   files['D:/Work/Combined.code-workspace'] = JSON.stringify({ folders: [{ path: 'D:/Proj' }, { path: '../Other' }] })
@@ -44,6 +46,13 @@ function engine(on: any, files: Record<string, string>) {
   const kept: Record<string, unknown> = {}
   on('store.get', (_: any, e: any) => ({ value: kept[e.key] }))
   on('store.set', (_: any, e: any) => { kept[e.key] = e.value; return { value: undefined } })
+  on('fs.exists', (_: any, e: any) => ({ value: at(e.path) in files }))
+  on('process.run', (_: any, e: any) => ({ value: ext.git
+    ? { exitCode: 0, stdout: ext.git(e.argv), stderr: '' }
+    : { exitCode: 128, stdout: '', stderr: 'fatal: not a git repository' } }))
+  on('mcp.call', (_: any, e: any) => ({ value: ext.optera && e.server === 'optera'
+    ? ext.optera(e.tool, e.args)
+    : { content: [{ type: 'text', text: 'This workspace is not linked to a project yet.' }], isError: true } }))
   return pane
 }
 
@@ -240,7 +249,8 @@ test('a reply sent to a note keeps its keywords and drops list and heading marks
   const msg = await $.ui.mount({ plugin: 'bookboard', component: 'AssistantMessage', surface: 'vscode', props: { text: reply, isFirstOfReply: true } } as any)
   await msg.press({ key: 'note:0' })
   const panel = await $.ui.mount(PANE)
-  expect((await panel.find({ key: 'newnote' }))?.props.value).toBe('Plan: **Cache** the `reads` first. Then retry writes.')
+  // A note gets the reply's first sentence, not the whole reply.
+  expect((await panel.find({ key: 'newnote' }))?.props.value).toBe('Plan: **Cache** the `reads` first.')
   await msg.unmount()
   await panel.unmount()
 })
@@ -382,59 +392,105 @@ test('Archive all moves done tasks to .board/archive.md and keeps the rest', asy
 })
 
 
-const MAP = 'D:/Proj/.board/map.md'
 
-test('Claude keeps a project map in .board/map.md through the board tool, apart from the tasks', async ($, on) => {
+test('a note is one line of at most 120 characters, from the tool and from the panel', async ($, on) => {
   const files: Record<string, string> = { [BOARD]: START }
   engine(on, files)
   await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
-  const TOOL = 'mcp__bookboard__board'
-  await $.tool.call({ tool: TOOL, action: 'map', part: 'Payments', path: 'api/payments/', does: 'Takes payment', talks: 'Payment provider, Postgres' } as any)
-  expect(files[MAP]).toBe('# Map\n\n- **Payments** `api/payments/` — Takes payment → Payment provider, Postgres\n')
-  // Naming a part again changes only the fields given; the rest stay.
-  await $.tool.call({ tool: TOOL, action: 'map', part: 'payments', does: 'Takes payment on the hosted page' } as any)
-  expect(files[MAP]).toBe('# Map\n\n- **Payments** `api/payments/` — Takes payment on the hosted page → Payment provider, Postgres\n')
-  await $.tool.call({ tool: TOOL, action: 'map', part: 'Slots', does: 'Finds free slots' } as any)
-  const listed = await $.tool.call({ tool: TOOL, action: 'map' } as any)
-  expect(JSON.stringify(listed)).toContain('Payments')
-  expect(JSON.stringify(listed)).toContain('Slots')
-  await $.tool.call({ tool: TOOL, action: 'unmap', part: 'payments' } as any)
-  expect(files[MAP]).toBe('# Map\n\n- **Slots** — Finds free slots\n')
-  const missing = await $.tool.call({ tool: TOOL, action: 'unmap', part: 'Nothing' } as any)
-  expect(JSON.stringify(missing)).toContain('No part named')
+  const long = 'Always run the full integration suite against staging before any release, and post the results in the release channel for review'
+  const said = await $.tool.call({ tool: 'mcp__bookboard__board', action: 'note', title: long } as any)
+  expect(JSON.stringify(said)).toContain('Too long')
   expect(files[BOARD]).toBe(START)
-})
-
-test('the Map tab lists the parts, the open tasks that name them, and adds a part', async ($, on) => {
-  const files: Record<string, string> = {
-    [BOARD]: START.replace('## To do\n', '## To do\n- [ ] Fix **payments** refund _(added 2026-10-02)_\n'),
-    [MAP]: '# Map\n\n- **Payments** `api/payments/` — Takes payment → Postgres\n- **Slots** — Finds free slots\n',
-  }
-  engine(on, files)
-  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
   const ui = await $.ui.mount(PANE)
-  expect((await ui.find({ key: 'tab:map' }))?.text).toBe('🗺 Map 2')
-  await ui.press({ key: 'tab:map' })
-  expect(await ui.find({ type: 'Markdown', text: /\*\*Payments\*\* `api\/payments\/`/ })).toBeTruthy()
-  expect((await ui.find({ key: 'tasks:map:0' }))?.text).toBe('1 open task')
-  expect(await ui.find({ key: 'tasks:map:1' })).toBeFalsy()
-  await ui.press({ key: 'tasks:map:0' })
-  expect(await ui.find({ type: 'Markdown', text: /Fix \*\*payments\*\* refund/ })).toBeTruthy()
-  await ui.input({ key: 'newpart', text: 'Notifications — Sends booking messages' })
-  expect(files[MAP]).toContain('\n- **Notifications** — Sends booking messages\n')
-  await ui.press({ key: 'menu:map:1' })
-  await ui.press({ key: 'remove:map:1' })
-  expect(files[MAP]).toContain('Slots')
-  await ui.press({ key: 'remove:map:1' })
-  expect(files[MAP]).not.toContain('Slots')
+  await ui.press({ key: 'tab:notes' })
+  await ui.input({ key: 'newnote', text: long })
+  expect(files[BOARD]).toBe(START)
+  // The note stays in the field to shorten.
+  expect((await ui.find({ key: 'newnote' }))?.props.value).toBe(long)
+  await ui.input({ key: 'newnote', text: 'Run the integration suite on staging before a release' })
+  expect(files[BOARD]).toContain('- Run the integration suite on staging before a release _(')
   await ui.unmount()
 })
 
-test('every prompt names the map in one line, not the whole map', async ($, on) => {
-  engine(on, { [BOARD]: START, [MAP]: '# Map\n\n- **Payments** — Takes payment\n- **Slots** — Finds free slots\n' })
+test('a pinned note that names a rule reaches Claude as the id alone', async ($, on) => {
+  engine(on, { [BOARD]: START.replace('## Pinned notes\n', '## Pinned notes\n- Never store card data, use the hosted page (R12) _(2026-10-01)_\n- Use **pnpm** _(2026-10-01)_\n') })
   on('prompt.submit', (_: any, e: any) => ({ text: e.text, context: e.context }))
   await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
   const ctx = (((await $.prompt.submit({ text: 'go' } as any)) as any).context ?? []).join('\n')
-  expect(ctx).toContain('Project map: 2 parts in .board/map.md')
-  expect(ctx).not.toContain('Finds free slots')
+  expect(ctx).toContain('Rules pinned by id')
+  expect(ctx).toContain('R12')
+  expect(ctx).not.toContain('hosted page')
+  expect(ctx).toContain('Pinned notes: Use **pnpm**')
+})
+
+const DAY = new Date().toISOString().slice(0, 10)
+// git log as the board asks for it: records split by \x1e, fields by \x1f.
+const LOG = [
+  ['a1b2c3d', 'Developer A', DAY, 'OPT-1 hosted payment page\n\nDecision: Payments use the hosted page — no card data stored\n'],
+  ['e4f5a6b', 'Developer B', DAY, 'Fix typo in README\n'],
+]
+const gitFake = (argv: readonly string[]) => argv.includes('--since=7.days')
+  ? LOG.map(([, , d, b]) => d + '\x1f' + b + '\x1e').join('\n')
+  : LOG.map(r => r.join('\x1f') + '\x1e').join('\n')
+
+test('decisions are read from Decision: lines in git, for the panel and for Claude', async ($, on) => {
+  engine(on, { [BOARD]: START }, { git: gitFake })
+  on('prompt.submit', (_: any, e: any) => ({ text: e.text, context: e.context }))
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  const ui = await $.ui.mount(PANE)
+  await ui.press({ key: 'tab:notes' })
+  expect(String((await ui.find({ key: 'dec:0' }))?.props.text)).toContain('Payments use the hosted page — no card data stored')
+  expect(String((await ui.find({ key: 'dec:0' }))?.props.text)).toContain('Developer A')
+  const ctx = (((await $.prompt.submit({ text: 'go' } as any)) as any).context ?? []).join('\n')
+  expect(ctx).toContain('Decisions (from git): Payments use the hosted page')
+  expect(ctx).toContain('Decision: <what>')
+  await ui.unmount()
+})
+
+test('the board reads the Optera sprint: reminder, track check, and what changed since the last look', async ($, on) => {
+  const status: Record<string, string> = { 'OPT-1': 'In progress', 'OPT-2': 'In progress', 'OPT-3': 'Done' }
+  const optera = (tool: string, args: any) => {
+    expect(tool).toBe('sprint_status')
+    const body = args.sprint_id
+      ? { sprint_id: 'Sprint 4', name: 'Payments', end_date: '2026-01-01', status: 'active',
+          stories: Object.entries(status).map(([id, s]) => ({ story_id: id, title: id + ' work', status: s })) }
+      : { current_sprint_id: 'Sprint 4', sprints: [] }
+    return { content: [{ type: 'text', text: 'Summary line.\n\n' + JSON.stringify(body) }], isError: false }
+  }
+  engine(on, { [BOARD]: START }, { git: gitFake, optera })
+  on('prompt.submit', (_: any, e: any) => ({ text: e.text, context: e.context }))
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  let ui = await $.ui.mount(PANE)
+  expect(String((await ui.find({ key: 'due' }))?.props.text)).toMatch(/Sprint 4 ended \d+ d ago with 2 open/)
+  expect(await ui.find({ type: 'Text', text: /^1 of 2 commits this week name no story/ })).toBeTruthy()
+  // OPT-1 has a commit today; OPT-2 has none.
+  expect((await ui.find({ type: 'Text', text: /^Stalled/ }))?.text).toBe('Stalled, no commit for 3 d: OPT-2')
+  expect(await ui.find({ type: 'Text', text: /^New:/ })).toBeFalsy()
+  const ctx = (((await $.prompt.submit({ text: 'go' } as any)) as any).context ?? []).join('\n')
+  expect(ctx).toContain('Track check (Optera and git): Sprint 4 Payments: 1 of 3 stories done')
+  await ui.unmount()
+  // Next chat: the PM moved OPT-2 to Done in Optera.
+  status['OPT-2'] = 'Done'
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  ui = await $.ui.mount(PANE)
+  expect((await ui.find({ type: 'Text', text: /^New:/ }))?.text).toBe('New: OPT-2 is now Done')
+  await ui.unmount()
+})
+
+test('a folder not linked to Optera shows no track check and no error', async ($, on) => {
+  engine(on, { [BOARD]: START })
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  const ui = await $.ui.mount(PANE)
+  expect(await ui.find({ type: 'Text', text: /Track check/ })).toBeFalsy()
+  expect(await ui.find({ key: 'due' })).toBeFalsy()
+  expect(await ui.find({ key: 'Start:Todo:0' })).toBeTruthy()
+  await ui.unmount()
+})
+
+test('saving the board sets git union merge for it, so two people\'s lines are both kept', async ($, on) => {
+  const files: Record<string, string> = { [BOARD]: START }
+  engine(on, files)
+  await $.session.start({ cwd: 'D:/Proj', surface: 'vscode', isInteractive: true })
+  await $.tool.call({ tool: 'mcp__bookboard__board', action: 'add', title: 'Fix login' } as any)
+  expect(files['D:/Proj/.board/.gitattributes']).toBe('board.md merge=union\n')
 })

@@ -42,15 +42,8 @@ test('the session-start output is unchanged by the capsule mode', () => {
   assert.ok(!s.includes('old'), 'done tasks reached the session context');
 });
 
-test('session start and the capsule carry the project map from .board/map.md', () => {
+test('a map file left from 0.7 is no longer sent to a session', () => {
   const dir = board('## To do\n- [ ] Add login\n');
-  fs.writeFileSync(path.join(dir, '.board', 'map.md'), '# Map\n\n- **Payments** `api/payments/` — Takes payment\n');
-  for (const out of [run(dir), run(dir, '--capsule')]) assert.ok(out.includes('## Map\n- **Payments** `api/payments/` — Takes payment'), out);
-});
-
-test('a map with no board still reaches a new session', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bookboard-'));
-  fs.mkdirSync(path.join(dir, '.board'));
-  fs.writeFileSync(path.join(dir, '.board', 'map.md'), '# Map\n\n- **Slots** — Finds free slots\n');
-  assert.ok(run(dir).includes('- **Slots** — Finds free slots'));
+  fs.writeFileSync(path.join(dir, '.board', 'map.md'), '# Map\n\n- **Payments** — Takes payment\n');
+  for (const out of [run(dir), run(dir, '--capsule')]) assert.ok(!out.includes('Payments'), out);
 });
