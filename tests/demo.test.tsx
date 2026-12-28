@@ -37,7 +37,7 @@ test('the demo sprint plays through the real plugin, day by day', async ($, on) 
   on('store.get', (_: any, e: any) => ({ value: kept[e.key] }))
   on('store.set', (_: any, e: any) => { kept[e.key] = e.value; return { value: undefined } })
   // git answers with what the real demo repo printed on that day.
-  on('process.run', (_: any, e: any) => ({ value: { exitCode: 0, stderr: '', stdout: e.argv.includes('--since=7.days') ? day.weekLog : day.decisionsLog } }))
+  on('process.run', (_: any, e: any) => ({ value: e.argv[0] === 'node' ? { exitCode: 3, stderr: '', stdout: '' } : { exitCode: 0, stderr: '', stdout: e.argv.includes('--since=7.days') ? day.weekLog : day.decisionsLog } }))
   // The Optera stand-in: the sprint file of that day, in sprint_status's shape.
   on('mcp.call', (_: any, e: any) => {
     const body = e.args.sprint_id ? day.sprint : { current_sprint_id: day.sprint.sprint_id, sprints: [day.sprint] }

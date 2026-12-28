@@ -11,6 +11,10 @@ declare module 'claude-code' {
         stories: { id: string; title: string; status: string }[]
         news: string[]; offPlan: number; commits: number; stalled: string[]; due: string; error: string
       }>
+      specs: Shaped<null | {
+        folder: string; items: number; kinds: Record<string, number>; missing: string[]; duplicate: string[]
+        uncovered: string[]; uncoveredMeans: string; unused: string[]
+      }>
     }
   }
 }

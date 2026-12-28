@@ -11,7 +11,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-2.1.310%2B-d97757.svg" alt="Claude Code 2.1.310 or newer">
-  <img src="https://img.shields.io/badge/tests-30%20passing-brightgreen.svg" alt="30 tests passing">
+  <img src="https://img.shields.io/badge/tests-32%20passing-brightgreen.svg" alt="32 tests passing">
   <img src="https://img.shields.io/badge/runs-100%25%20local-0f172a.svg" alt="Runs fully local">
 </p>
 
@@ -56,10 +56,11 @@ the Optera MCP server when one is set up for the folder.
 | **Decisions from git** | Write `Decision: <what> — <why>` in a commit message. The Notes tab and Claude's summary show the last decisions, with who and when. |
 | **Track check (Optera)** | When the folder is linked to Optera, the Tasks tab shows the current sprint: stories done, commits this week that name no story, stories started with no commit for 3 days, and what the PM changed since the last chat. |
 | **Reminders** | A sprint that ended, or ends within 2 days, with open stories shows ⏰ in the panel and a toast at the start of a chat. |
+| **Spec graph** | When the project has a `specs/` folder, Bookboard reads its IDs (rules, decisions, acceptance criteria) and git history with `specgraph/specgraph.mjs`. Claude gets the gaps each prompt (an ID defined nowhere, a rule with no criterion, a decision nothing names) and can ask what touches an ID before changing it. No LLM; about 0.1 s on a 2,000-line spec. |
 | **Fewer conflicts** | `.board/.gitattributes` sets `merge=union` for the board, so lines two people add are both kept. |
 | **One-click moves** | ▶ Start, ✓ Done, Park, Back, Unpark, Reopen and Unpin on every item. |
 | **Add from anywhere** | Type into the panel, use a slash command, ask in plain words, or press **📌 Note** / **＋ Task** under any of Claude's replies to send that reply to the panel to trim. |
-| **Claude's own tool** | `list`, `add`, `note`, `move` and `unpin`, naming an item by a few of its words. Ambiguous matches are asked about, never guessed. |
+| **Claude's own tool** | `list`, `add`, `note`, `move`, `unpin` and `impact` (what touches a spec ID), naming an item by a few of its words. Ambiguous matches are asked about, never guessed. |
 | **Real status in every prompt** | A short summary of the board is attached to each prompt, so Claude never works from a stale memory of it. |
 | **Long items stay tidy** | Long titles are clipped with **more** / **less**; **bold** and `code` render as formatting. |
 | **Multi-folder workspaces** | In a VS Code workspace with several folders, pick which folder's board to show, or type a path. |
@@ -151,7 +152,15 @@ Plain words work too: *"park that"*, *"mark it done"*, *"what's still open?"*.
 git clone https://github.com/PandaOnDiet/bookboard
 cd bookboard
 claude --plugin-dir .          # run it from the folder
-claude plugin test .           # 30 tests against Claude Code's plugin engine
+claude plugin test .           # 32 tests against Claude Code's plugin engine
+```
+
+The spec graph also runs on its own (Node 18+, no packages). A `.specgraph.json` in the project can set `specs` (the folder) and `ids` (a regular expression per kind):
+
+```
+node specgraph/specgraph.mjs <project> gaps          # counts and gaps
+node specgraph/specgraph.mjs <project> impact R12    # what names R12, and the commits that did
+node --test specgraph/specgraph.test.mjs
 ```
 
 The demo sprint (sample project, all fictional) is a real git repo built by a script, replayed through the plugin:
