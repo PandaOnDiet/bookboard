@@ -6,12 +6,16 @@
 //   node specgraph/specgraph.mjs <project> impact <ID>
 //   node specgraph/specgraph.mjs <project> json [out.json]
 //   node specgraph/specgraph.mjs <project> brief      # counts and gaps as one line of JSON, for Bookboard
+//   node specgraph/specgraph.mjs <project> html <out.html>   # the view page (specgraph/view.html) with this graph in it
+//   node specgraph/specgraph.mjs <project> serve [port]      # the view page on this PC only; each load reads the specs again
 //
 // The project may hold .specgraph.json to name its spec folder and ID shapes; else DEFAULTS apply.
 // It only reads the project: nothing is written there.
 import { execFileSync } from 'node:child_process'
+import { createServer } from 'node:http'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 export const DEFAULTS = {
   specs: 'specs',
@@ -94,6 +98,19 @@ export function gaps(g, cfg = DEFAULTS) {
   return out
 }
 
+// The view page with the graph written into it. Each reference pair is kept once; only commits that name an ID.
+export function page(g, cfg = DEFAULTS, project = basename(resolve(g.root))) {
+  const seen = new Set()
+  const edges = g.edges.filter(e => { const k = e.from + '>' + e.to; return !seen.has(k) && seen.add(k) }).map(({ from, to }) => ({ from, to }))
+  const d = new Date(), at = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const data = { project, folder: cfg.specs, at, kinds: Object.fromEntries(Object.keys(cfg.ids).map(k => [k, g.nodes.filter(n => n.kind === k).length])),
+    covers: cfg.covers ?? [], uncoveredMeans: (cfg.covers ?? []).map(([k, b]) => `${k} with no ${b}`).join(', '),
+    nodes: g.nodes, edges, commits: g.commits, gaps: gaps(g, cfg) }
+  const tpl = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'view.html'), 'utf8')
+  // < is written as \u003c so no spec text can close the script tag.
+  return tpl.replace('/*DATA*/', () => JSON.stringify(data).replace(/</g, '\\u003c'))
+}
+
 // What an ID names, what names it (items, then what names those), and the commits that name it.
 export function impact(g, id) {
   const node = g.nodes.find(n => n.id === id)
@@ -113,13 +130,25 @@ const title = (g, id) => { const n = g.nodes.find(x => x.id === id); return n ? 
 
 function main() {
   const [root, cmd = 'gaps', arg] = process.argv.slice(2)
-  if (!root) { console.error('Usage: specgraph.mjs <project> gaps | impact <ID> | brief | json [out.json]'); process.exit(2) }
+  if (!root) { console.error('Usage: specgraph.mjs <project> gaps | impact <ID> | brief | html <out.html> | serve [port] | json [out.json]'); process.exit(2) }
   const file = join(root, '.specgraph.json')
   const cfg = existsSync(file) ? { ...DEFAULTS, ...JSON.parse(readFileSync(file, 'utf8')) } : DEFAULTS
   const g = build(root, cfg)
   if (cmd === 'json') {
     const text = JSON.stringify({ ...g, gaps: gaps(g, cfg) }, null, 1)
     arg ? writeFileSync(arg, text) : console.log(text)
+  } else if (cmd === 'serve') {
+    const port = Number(arg) || 4321
+    // Only this PC can open it (127.0.0.1); every load builds the graph from the specs as they are now.
+    createServer((req, res) => {
+      if (req.url !== '/' && !req.url.startsWith('/?') && !req.url.startsWith('/#')) { res.writeHead(404).end('Not found'); return }
+      try { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).end(page(build(root, cfg), cfg)) }
+      catch (err) { res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' }).end(String(err.message ?? err)) }
+    }).listen(port, '127.0.0.1', () => console.log(`Spec graph of ${resolve(root)}: http://127.0.0.1:${port}/  (Ctrl+C stops it)`))
+  } else if (cmd === 'html') {
+    if (!arg) { console.error('Name the page to write: html out.html'); process.exit(2) }
+    writeFileSync(arg, page(g, cfg))
+    console.log(`Wrote ${arg}: ${g.nodes.length} items, ${gaps(g, cfg).length} gaps.`)
   } else if (cmd === 'brief') {
     const list = gaps(g, cfg)
     const kinds = Object.fromEntries(Object.keys(cfg.ids).map(k => [k, g.nodes.filter(n => n.kind === k).length]))

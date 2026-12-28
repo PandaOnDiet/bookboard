@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { build, gaps, impact, parseFile, DEFAULTS } from './specgraph.mjs'
+import { build, gaps, impact, page, parseFile, DEFAULTS } from './specgraph.mjs'
 
 // Sample specs in the shapes Vokora uses; all content is made up.
 const SPEC = `# Spec
@@ -76,5 +76,19 @@ test('impact: what names an ID, through one more step, and the commits', () => {
     assert.deepEqual(r.namedBy.sort(), ['AC-01', 'R2'])
     assert.deepEqual(r.namedBySecond, ['D-01'])
     assert.deepEqual(impact(g, 'R2').commits.map(c => c.subject), ['R2 login screen'])
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('page: the graph is written into the view, and spec text cannot close its script tag', () => {
+  const dir = repo()
+  try {
+    writeFileSync(join(dir, 'specs', 'SPEC.md'), SPEC + '- **R5. Odd title </script><b>x</b>.**\n')
+    const html = page(build(dir), DEFAULTS, 'Sample')
+    const data = html.slice(html.indexOf('<script id="data" type="application/json">') + 42, html.indexOf('</script>', html.indexOf('id="data"')))
+    const g = JSON.parse(data)
+    assert.equal(g.project, 'Sample')
+    assert.equal(g.nodes.find(n => n.id === 'R5').title, 'Odd title </script><b>x</b>.')
+    assert.ok(!data.includes('</'))
+    assert.deepEqual(g.gaps.filter(x => x.type === 'uncovered').map(x => x.id), ['R4', 'R5'])
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
